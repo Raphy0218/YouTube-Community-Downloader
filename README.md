@@ -7,6 +7,18 @@ A Windows GUI app (Rust / egui) that bulk-downloads original-size images from Yo
 Designer: Raphy0218, Muse AI
 Developer: Muse AI
 
+![Screenshot](docs/screenshot.png)
+
+## ダウンロード / Download
+
+配布ZIP（`YouTube-Community-Downloader-Github-v1.zip`、GUI/CLI exe・README・LICENSE・locales入り）は、以下のいずれかから入手できます。
+
+The distribution ZIP (`YouTube-Community-Downloader-Github-v1.zip`, containing the GUI/CLI executables, README, LICENSE, and locales) is available from any of the following:
+
+- GitHub Release: https://github.com/Raphy0218/YouTube-Community-Downloader/releases/tag/github-v1
+- Hugging Face: https://huggingface.co/Raphy0218/YouTube-Community-Downloader
+- Ko-fi: https://ko-fi.com/s/5a23b24449
+
 ## 特徴
 
 - チャンネルの最初の投稿まで自動で辿って列挙（continuation token方式、ブラウザのスクロール不要）
