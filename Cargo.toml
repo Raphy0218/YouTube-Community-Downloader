@@ -1,0 +1,27 @@
+[package]
+name = "youtube-community-downloader"
+version = "7.1.0"
+edition = "2021"
+description = "YouTubeコミュニティ投稿の画像をチャンネルごとに一括ダウンロードするWindows GUIアプリ"
+license = "GPL-3.0-or-later"
+
+[dependencies]
+eframe = { version = "0.32", default-features = false, features = ["glow", "accesskit"] }
+egui = "0.32"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls-native-roots", "json", "gzip"] }
+serde_json = { version = "1.0", features = ["preserve_order"] }
+rfd = "0.15"
+serde = { version = "1.0", features = ["derive"] }
+sha2 = "0.10"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "webp", "bmp"] }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"

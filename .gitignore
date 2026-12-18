@@ -1,0 +1,7 @@
+/target
+/downloads
+*.exe
+state.json
+state.json.bak
+posts.csv
+posts.json
