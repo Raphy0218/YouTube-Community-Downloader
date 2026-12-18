@@ -4,6 +4,9 @@ YouTubeのコミュニティ投稿（投稿タブ）の画像を、チャンネ�
 
 A Windows GUI app (Rust / egui) that bulk-downloads original-size images from YouTube community posts, channel by channel.
 
+Designer: Raphy0218, Muse AI
+Developer: Muse AI
+
 ## 特徴
 
 - チャンネルの最初の投稿まで自動で辿って列挙（continuation token方式、ブラウザのスクロール不要）
