@@ -24,6 +24,8 @@ pub struct PostImage {
     pub post_id: String,
     /// 投稿内での連番（1始まり）
     pub index_in_post: usize,
+    /// 投稿内の画像総数（1枚投稿は投稿フォルダを作らずチャンネル直下に保存）
+    pub images_in_post: usize,
     /// 元のサムネイルURL
     pub source_url: String,
     /// `=s0` 化した原寸URL
@@ -201,6 +203,7 @@ fn extract_post_images(thread: &Value, out: &mut Vec<PostImage>, seen: &mut Hash
     let post_id = find_first_string(thread, "postId").unwrap_or_else(|| "post".to_string());
     let published_text = extract_published_text(thread);
     let renderers = collect_by_key(thread, "backstageImageRenderer");
+    let start = out.len();
     let mut idx = 0usize;
     for r in &renderers {
         let Some(thumbs) = r
@@ -225,10 +228,15 @@ fn extract_post_images(thread: &Value, out: &mut Vec<PostImage>, seen: &mut Hash
         out.push(PostImage {
             post_id: post_id.clone(),
             index_in_post: idx,
+            images_in_post: 0, // 抽出後に総数で上書きする
             source_url: url.to_string(),
             original_url: original,
             published_text: published_text.clone(),
         });
+    }
+    let total = out.len() - start;
+    for image in &mut out[start..] {
+        image.images_in_post = total;
     }
 }
 
@@ -450,6 +458,8 @@ mod tests {
         assert_eq!(out[0].post_id, "UgkxTEST123");
         assert_eq!(out[0].original_url, "https://yt3.ggpht.com/aaa=s0");
         assert_eq!(out[1].index_in_post, 2);
+        assert_eq!(out[0].images_in_post, 2);
+        assert_eq!(out[1].images_in_post, 2);
         // 重複は除外
         extract_post_images(&thread, &mut out, &mut seen);
         assert_eq!(out.len(), 2);

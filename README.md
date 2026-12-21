@@ -11,11 +11,11 @@ Developer: Muse AI
 
 ## ダウンロード / Download
 
-配布ZIP（`YouTube-Community-Downloader-Github-v1.zip`、GUI/CLI exe・README・LICENSE・locales入り）は、以下のいずれかから入手できます。
+配布ZIP（`YouTube-Community-Downloader-v1.1.0.zip`、GUI/CLI exe・README・LICENSE・locales入り）は、以下のいずれかから入手できます。
 
-The distribution ZIP (`YouTube-Community-Downloader-Github-v1.zip`, containing the GUI/CLI executables, README, LICENSE, and locales) is available from any of the following:
+The distribution ZIP (`YouTube-Community-Downloader-v1.1.0.zip`, containing the GUI/CLI executables, README, LICENSE, and locales) is available from any of the following:
 
-- GitHub Release: https://github.com/Raphy0218/YouTube-Community-Downloader/releases/tag/github-v1
+- GitHub Release: https://github.com/Raphy0218/YouTube-Community-Downloader/releases/tag/v1.1.0
 - Hugging Face: https://huggingface.co/Raphy0218/YouTube-Community-Downloader
 - Ko-fi: https://ko-fi.com/s/5a23b24449
 
@@ -24,7 +24,7 @@ The distribution ZIP (`YouTube-Community-Downloader-Github-v1.zip`, containing t
 - チャンネルの最初の投稿まで自動で辿って列挙（continuation token方式、ブラウザのスクロール不要）
 - 画像URLのサイズ指定を `=s0` に置換して原寸取得。複数枚投稿・共有投稿にも対応
 - 重複排除（画像URL・既存ファイル・SHA-256の3段）で、再実行時は新しい投稿だけ差分取得
-- チャンネル／投稿ごとのフォルダ分け、`posts.csv` / `posts.json` への投稿情報保存
+- チャンネルごとのフォルダ分け（画像2枚以上の投稿は投稿フォルダ、1枚だけの投稿はチャンネルフォルダ直下）、`posts.csv` / `posts.json` への投稿情報保存
 - 登録チャンネルの一括巡回、途中終了・PC再起動後の再開機能
 - GUIサムネイル一覧、保存形式の選択（静止画: JPG/PNG/JXL/WebP、アニメーション: GIF/MP4/MOV/WebM）
 - 48言語対応（System language自動判定、言語ファイル編集可）、ダーク／ライトテーマ
@@ -55,7 +55,10 @@ JXLと動画形式への変換には ffmpeg（libjxl入り）が必要です。�
 4. 「▶ 開始」を押す
 
 保存先の下にチャンネルごとのフォルダ（`チャンネル名 [チャンネルID]`）が作られ、
-画像が保存されます。ファイル名は `連番_画像ID.拡張子` です。
+画像が保存されます。画像2枚以上の投稿は投稿フォルダ
+（`投稿日(推定)_投稿ID/連番_画像ID.拡張子`）に、画像1枚だけの投稿は
+投稿フォルダを作らずチャンネルフォルダ直下に
+`投稿日(推定)_投稿ID_連番_画像ID.拡張子` で保存されます。
 既にあるファイルはスキップされるので、再実行すれば新しい投稿だけ差分取得できます。
 
 ### 言語
@@ -220,8 +223,11 @@ youtube-community-downloader-cli.exe --lang en_us --help
   （Cookie等の認証情報は保存しません）。
 - **重複排除**: 画像URL・既存ファイル・ファイル内容（SHA-256）の3段で判定し、
   同じ画像を二重保存しません。再実行時は新しい投稿だけ差分取得します。
-- **フォルダ分け**: `保存先/チャンネル名 [ID]/投稿日(推定)_投稿ID/画像` の形で
-  投稿ごとに仕分けます。投稿日はYouTubeの相対表記（「3日前」等）からの推定です。
+- **フォルダ分け**: 画像2枚以上の投稿は
+  `保存先/チャンネル名 [ID]/投稿日(推定)_投稿ID/連番_画像ID.拡張子` の形で
+  投稿ごとに仕分けます。画像1枚だけの投稿は投稿フォルダを作らず、
+  チャンネルフォルダ直下に `投稿日(推定)_投稿ID_連番_画像ID.拡張子` で
+  保存します。投稿日はYouTubeの相対表記（「3日前」等）からの推定です。
 - **投稿情報**: チャンネルフォルダ内に `posts.csv` / `posts.json` を保存します
   （投稿ID・投稿日時テキスト・推定投稿日・投稿URL・元画像URL・原寸URL・
   保存先パス・ダウンロード日時）。再実行しても重複行は増えません。
@@ -256,6 +262,23 @@ cargo build --release
 （取得元の詳細は下記「変更履歴」の Github v1 の項を参照）。
 
 ## 変更履歴
+
+### v1.1.0の変更点
+
+- 画像1枚だけのコミュニティ投稿は、投稿フォルダを作らずチャンネルフォルダ
+  直下に `投稿日(推定)_投稿ID_連番_画像ID.拡張子` で保存するようになりました。
+  画像2枚以上の投稿は従来どおり投稿フォルダに全画像を保存します。
+- 旧版で投稿フォルダ内に保存済みの1枚投稿は、再実行時に既存ファイルとして
+  検出され、再ダウンロードされません（ファイルの移動も行いません）。
+  `posts.csv` / `posts.json` の保存パスは実際の保存先と一致します。
+- バージョン表記をセマンティックバージョニングに切り替えました。
+  旧 `Github v1` を v1.0.0 とみなし、本版は **v1.1.0** です
+  （表示バージョン・Cargoのversionとも 1.1.0）。
+- 移行: 設定・登録チャンネル・重複排除インデックスは
+  `%APPDATA%\YouTubeCommunityDownloader\state.json` をそのまま引き継げます。
+  exeを置き換える（または新しいフォルダのexeを使う）だけで移行完了です。
+  未完了ジョブの再開も可能です（再開分で投稿内の画像総数が分からない画像は、
+  従来どおり投稿フォルダに保存されます）。
 
 ### Github v1の変更点
 

@@ -427,6 +427,7 @@ fn apply_page(current: &mut CurrentChannel, page: Page, max_posts: usize) {
             post_id: image.post_id,
             published_text: image.published_text,
             index_in_post: image.index_in_post,
+            images_in_post: image.images_in_post,
             source_url: image.source_url,
             original_url: image.original_url,
         });
@@ -637,6 +638,34 @@ fn file_stem(image: &PendingImage) -> String {
     )
 }
 
+/// 保存先フォルダとファイル名（拡張子なし）を決める。
+/// 画像1枚だけの投稿は投稿フォルダを作らず、チャンネルフォルダ直下に
+/// `推定投稿日_投稿ID_連番_画像ID` で保存する。2枚以上（総数不明の
+/// 旧状態ファイル再開分を含む）は従来どおり投稿フォルダ内へ保存する。
+fn save_target(channel_dir: &Path, image: &PendingImage) -> (PathBuf, String) {
+    if image.images_in_post == 1 {
+        (
+            channel_dir.to_path_buf(),
+            format!("{}_{}", post_folder_name(image), file_stem(image)),
+        )
+    } else {
+        (channel_dir.join(post_folder_name(image)), file_stem(image))
+    }
+}
+
+/// 既存ファイル確認の候補（新形式の保存先＋旧形式の投稿フォルダ内）。
+/// 旧版で投稿フォルダ内に保存済みの1枚投稿を再ダウンロードしないため、
+/// 両方を確認する。
+fn existing_candidates(channel_dir: &Path, image: &PendingImage) -> Vec<(PathBuf, String)> {
+    let target = save_target(channel_dir, image);
+    let legacy = (channel_dir.join(post_folder_name(image)), file_stem(image));
+    if target == legacy {
+        vec![target]
+    } else {
+        vec![target, legacy]
+    }
+}
+
 /// 形式別インデックスキー（v2）。v1のキーは形式なし。
 fn index_key(base: &str, ext: &str) -> String {
     format!("{base}|{ext}")
@@ -719,19 +748,20 @@ fn download_one(
         ));
     }
 
-    let post_dir = channel_dir.join(post_folder_name(image));
-    std::fs::create_dir_all(&post_dir).map_err(|e| format!("フォルダ作成失敗: {e}"))?;
-    let stem = file_stem(image);
+    let (post_dir, stem) = save_target(channel_dir, image);
 
-    // 2) 既存ファイル（同じ投稿フォルダ内、希望形式のもの）
-    if let Some(existing) = existing_file(&post_dir, &stem, &candidates) {
-        let rel = rel_path(output_dir, &existing);
-        register(state, image, &existing, &rel);
-        return Ok((
-            OutcomeKind::Skipped,
-            rel_to_channel(&rel, channel_dir, output_dir),
-        ));
+    // 2) 既存ファイル（新形式の保存先と旧形式の投稿フォルダ内、希望形式のもの）
+    for (dir, cand_stem) in existing_candidates(channel_dir, image) {
+        if let Some(existing) = existing_file(&dir, &cand_stem, &candidates) {
+            let rel = rel_path(output_dir, &existing);
+            register(state, image, &existing, &rel);
+            return Ok((
+                OutcomeKind::Skipped,
+                rel_to_channel(&rel, channel_dir, output_dir),
+            ));
+        }
     }
+    std::fs::create_dir_all(&post_dir).map_err(|e| format!("フォルダ作成失敗: {e}"))?;
 
     // ダウンロード（リトライ付き）
     let mut last_err = String::new();
@@ -1035,5 +1065,90 @@ mod tests {
         // オリジナル希望 → 何かあればスキップ
         assert!(lookup_index(&index, "https://example.com/a=s0", &None, &dir).is_some());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+    fn pending(images_in_post: usize, index_in_post: usize) -> PendingImage {
+        PendingImage {
+            post_id: "UgkxTEST123".to_string(),
+            published_text: "3 days ago".to_string(),
+            index_in_post,
+            images_in_post,
+            source_url: "https://yt3.ggpht.com/aaa=s640".to_string(),
+            original_url: "https://yt3.ggpht.com/aaa=s0".to_string(),
+        }
+    }
+
+    #[test]
+    fn single_image_post_saves_to_channel_root() {
+        let channel = Path::new("/out/Channel [UCx]");
+        let image = pending(1, 1);
+        let (dir, stem) = save_target(channel, &image);
+        assert_eq!(dir, channel);
+        // 推定投稿日_投稿ID_連番_画像ID
+        assert!(stem.ends_with("_UgkxTEST123_01_aaa"), "stem={stem}");
+        assert_eq!(stem.matches('_').count(), 3, "stem={stem}");
+    }
+
+    #[test]
+    fn multi_image_post_saves_to_post_folder() {
+        let channel = Path::new("/out/Channel [UCx]");
+        for index in [1, 2] {
+            let image = pending(2, index);
+            let (dir, stem) = save_target(channel, &image);
+            assert_eq!(dir.parent(), Some(channel));
+            assert!(dir
+                .file_name()
+                .unwrap()
+                .to_string_lossy()
+                .ends_with("_UgkxTEST123"));
+            assert_eq!(stem, format!("{index:02}_aaa"));
+        }
+        // 総数不明（旧状態ファイル再開分）は従来どおり投稿フォルダ
+        let (dir, _) = save_target(channel, &pending(0, 1));
+        assert_ne!(dir, channel);
+    }
+
+    #[test]
+    fn legacy_post_folder_file_is_detected_as_existing() {
+        let dir = std::env::temp_dir().join(format!("ycd-legacy-test-{}", std::process::id()));
+        let channel = dir.join("Channel [UCx]");
+        let image = pending(1, 1);
+        // 旧形式: 投稿フォルダ内に 01_aaa.jpg が既にある
+        let legacy_dir = channel.join(post_folder_name(&image));
+        std::fs::create_dir_all(&legacy_dir).unwrap();
+        std::fs::write(legacy_dir.join("01_aaa.jpg"), b"x").unwrap();
+        let mut found = None;
+        for (cand_dir, cand_stem) in existing_candidates(&channel, &image) {
+            if let Some(existing) = existing_file(&cand_dir, &cand_stem, &None) {
+                found = Some(existing);
+                break;
+            }
+        }
+        assert_eq!(found, Some(legacy_dir.join("01_aaa.jpg")));
+        // 新形式の直下ファイルも検出される
+        let (target_dir, target_stem) = save_target(&channel, &image);
+        std::fs::write(target_dir.join(format!("{target_stem}.png")), b"y").unwrap();
+        let (first_dir, first_stem) = existing_candidates(&channel, &image)[0].clone();
+        assert_eq!(
+            existing_file(&first_dir, &first_stem, &Some(vec!["png"])),
+            Some(target_dir.join(format!("{target_stem}.png")))
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn record_saved_path_matches_actual_location() {
+        let channel = Path::new("/out/Channel [UCx]");
+        let image = pending(1, 1);
+        let (dir, stem) = save_target(channel, &image);
+        let saved_rel = rel_to_channel(
+            &rel_path(Path::new("/out"), &dir.join(format!("{stem}.jpg"))),
+            channel,
+            Path::new("/out"),
+        );
+        // チャンネル直下なので相対パスにフォルダ区切りを含まない
+        assert!(!saved_rel.contains('/'), "saved_rel={saved_rel}");
+        let record = make_record(&image, &saved_rel);
+        assert_eq!(record.saved_path, saved_rel);
+        assert_eq!(record.saved_format, "jpg");
     }
 }

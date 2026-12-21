@@ -82,6 +82,9 @@ pub struct PendingImage {
     pub post_id: String,
     pub published_text: String,
     pub index_in_post: usize,
+    /// 投稿内の画像総数。旧版の状態ファイルには無いため既定0（不明=従来どおり投稿フォルダ）
+    #[serde(default)]
+    pub images_in_post: usize,
     pub source_url: String,
     pub original_url: String,
 }
