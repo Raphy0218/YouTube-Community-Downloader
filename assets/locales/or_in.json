@@ -57,7 +57,7 @@
   "button.copy_path": "ପଥ କପି କରନ୍ତୁ",
   "thumbs.empty": "ଆଉଟପୁଟ୍ ଫୋଲ୍ଡରରେ ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଛବି ନାହିଁ। ଡାଉନଲୋଡ୍ ପରେ \"ପୁଣି ଲୋଡ୍ କରନ୍ତୁ\" ଦବାନ୍ତୁ।",
   "thumbs.no_preview": "(ପୂର୍ବଦର୍ଶନ ନାହିଁ)",
-  "cli.usage": "YouTube Community Downloader v1.1.0\nYouTube କମ୍ୟୁନିଟି ପୋଷ୍ଟ ଛବିଗୁଡ଼ିକୁ ଚ୍ୟାନେଲ ଅନୁଯାୟୀ ଏକାଥରେ ଡାଉନଲୋଡ୍ କରନ୍ତୁ।\n\nବ୍ୟବହାର:\n  youtube-community-downloader            GUI ଆରମ୍ଭ କରନ୍ତୁ\n  youtube-community-downloader-cli [options] <channel...>\n\nବିକଳ୍ପ:\n  -o, --output <folder>     ଆଉଟପୁଟ୍ ଫୋଲ୍ଡର (ଡିଫଲ୍ଟ: ./downloads)\n      --max-posts <count>   ପ୍ରତି ଚ୍ୟାନେଲ ପୋଷ୍ଟ ସୀମା (0 = ଅସୀମିତ, ଡିଫଲ୍ଟ)\n      --all                 ସକ୍ରିୟ ପଞ୍ଜିକୃତ ସମସ୍ତ ଚ୍ୟାନେଲ ପ୍ରକ୍ରିୟାକରଣ କରନ୍ତୁ\n      --resume              ଅସମାପ୍ତ କାର୍ଯ୍ୟ ଜାରି ରଖନ୍ତୁ (କାର୍ଯ୍ୟ ଆରମ୍ଭର ଫର୍ମାଟ୍)\n      --image-format <fmt>  ସ୍ଥିର ଛବି ଫର୍ମାଟ୍: original/jpg/png/jxl/webp\n      --anim-format <fmt>   ଆନିମେସନ୍ ଫର୍ମାଟ୍: original/gif/mp4/mov/webm\n      --quality <1-100>     JPG/WebP/JXL/ଭିଡିଓ ଗୁଣବତ୍ତା (ଡିଫଲ୍ଟ: ସେଟିଂ କିମ୍ବା 92)\n      --ffmpeg <path>       ffmpegର ପଥ (JXL/ଭିଡିଓ ପାଇଁ; ଡିଫଲ୍ଟ: ସ୍ୱୟଂଚାଳିତ ଚିହ୍ନଟ)\n                            ଫର୍ମାଟ୍/ଗୁଣବତ୍ତା/ffmpeg ଛାଡ଼ିଦେଲେ GUI ସେଟିଂ ବ୍ୟବହୃତ ହେବ\n      --lang <language>     ପ୍ରଦର୍ଶନ ଭାଷା: system/ja_jp/en_us/zh_cn/... (ଡିଫଲ୍ଟ: GUI ସେଟିଂ କିମ୍ବା ସିଷ୍ଟମ୍)\n  -h, --help                ଏହି ସାହାଯ୍ୟ ଦେଖାନ୍ତୁ\n\nଚ୍ୟାନେଲ (ଏକାଧିକ ଅନୁମତି):\n  @handle / UC... (ଚ୍ୟାନେଲ ID) / https://www.youtube.com/@handle ଇତ୍ୟାଦି।\n\nପରିବେଶ:\n  YTCD_COOKIE   ଐଚ୍ଛିକ Cookie ହେଡର୍ ଷ୍ଟ୍ରିଙ୍ଗ୍ (କେବଳ ସଦସ୍ୟମାନଙ୍କ ପୋଷ୍ଟ ଇତ୍ୟାଦି; ସାର୍ବଜନୀନ ପୋଷ୍ଟ ପାଇଁ ଆବଶ୍ୟକ ନାହିଁ)\n",
+  "cli.usage": "YouTube Community Downloader v1.2.0\nYouTube କମ୍ୟୁନିଟି ପୋଷ୍ଟ ଛବିଗୁଡ଼ିକୁ ଚ୍ୟାନେଲ ଅନୁଯାୟୀ ଏକାଥରେ ଡାଉନଲୋଡ୍ କରନ୍ତୁ।\n\nବ୍ୟବହାର:\n  youtube-community-downloader            GUI ଆରମ୍ଭ କରନ୍ତୁ\n  youtube-community-downloader-cli [options] <channel...>\n\nବିକଳ୍ପ:\n  -o, --output <folder>     ଆଉଟପୁଟ୍ ଫୋଲ୍ଡର (ଡିଫଲ୍ଟ: ./downloads)\n      --max-posts <count>   ପ୍ରତି ଚ୍ୟାନେଲ ପୋଷ୍ଟ ସୀମା (0 = ଅସୀମିତ, ଡିଫଲ୍ଟ)\n      --all                 ସକ୍ରିୟ ପଞ୍ଜିକୃତ ସମସ୍ତ ଚ୍ୟାନେଲ ପ୍ରକ୍ରିୟାକରଣ କରନ୍ତୁ\n      --resume              ଅସମାପ୍ତ କାର୍ଯ୍ୟ ଜାରି ରଖନ୍ତୁ (କାର୍ଯ୍ୟ ଆରମ୍ଭର ଫର୍ମାଟ୍)\n      --image-format <fmt>  ସ୍ଥିର ଛବି ଫର୍ମାଟ୍: original/jpg/png/jxl/webp\n      --anim-format <fmt>   ଆନିମେସନ୍ ଫର୍ମାଟ୍: original/gif/mp4/mov/webm\n      --quality <1-100>     JPG/WebP/JXL/ଭିଡିଓ ଗୁଣବତ୍ତା (ଡିଫଲ୍ଟ: ସେଟିଂ କିମ୍ବା 92)\n      --ffmpeg <path>       ffmpegର ପଥ (JXL/ଭିଡିଓ ପାଇଁ; ଡିଫଲ୍ଟ: ସ୍ୱୟଂଚାଳିତ ଚିହ୍ନଟ)\n                            ଫର୍ମାଟ୍/ଗୁଣବତ୍ତା/ffmpeg ଛାଡ଼ିଦେଲେ GUI ସେଟିଂ ବ୍ୟବହୃତ ହେବ\n      --lang <language>     ପ୍ରଦର୍ଶନ ଭାଷା: system/ja_jp/en_us/zh_cn/... (ଡିଫଲ୍ଟ: GUI ସେଟିଂ କିମ୍ବା ସିଷ୍ଟମ୍)\n  -h, --help                ଏହି ସାହାଯ୍ୟ ଦେଖାନ୍ତୁ\n\nଚ୍ୟାନେଲ (ଏକାଧିକ ଅନୁମତି):\n  @handle / UC... (ଚ୍ୟାନେଲ ID) / https://www.youtube.com/@handle ଇତ୍ୟାଦି।\n\nପରିବେଶ:\n  YTCD_COOKIE   ଐଚ୍ଛିକ Cookie ହେଡର୍ ଷ୍ଟ୍ରିଙ୍ଗ୍ (କେବଳ ସଦସ୍ୟମାନଙ୍କ ପୋଷ୍ଟ ଇତ୍ୟାଦି; ସାର୍ବଜନୀନ ପୋଷ୍ଟ ପାଇଁ ଆବଶ୍ୟକ ନାହିଁ)\n",
   "cli.err.output": "--output ପାଇଁ ଏକ ଫୋଲ୍ଡର ଆବଶ୍ୟକ",
   "cli.err.max_posts": "--max-posts ପାଇଁ ଏକ ସଂଖ୍ୟା ଆବଶ୍ୟକ",
   "cli.err.image_format": "--image-format original/jpg/png/jxl/webp ମଧ୍ୟରୁ ଗୋଟିଏ ହେବା ଆବଶ୍ୟକ",
@@ -91,5 +91,10 @@
   "account.howto": "1. ଆପଣଙ୍କ ବ୍ରାଉଜରରେ YouTube ରେ ଲଗଇନ୍ କରନ୍ତୁ।\n2. ଡେଭଲପର ଟୁଲ୍ସ (F12) ଖୋଲନ୍ତୁ, Network ଟ୍ୟାବକୁ ଯାଆନ୍ତୁ ଏବଂ youtube.com କୁ ଏକ ଅନୁରୋଧ ବାଛନ୍ତୁ।\n3. Cookie: ଅନୁରୋଧ ହେଡରର ମୂଲ୍ୟ କପି କରି ଏଠାରେ ପେଷ୍ଟ କରନ୍ତୁ।\nଏହି ଆପ୍‌ରେ କେବେ ବି ଆପଣଙ୍କ ପାସୱାର୍ଡ ଦିଅନ୍ତୁ ନାହିଁ। Cookie କେବଳ ମେମୋରୀରେ ବ୍ୟବହୃତ ହୁଏ ଏବଂ କେବେ ବି ସଂରକ୍ଷିତ ହୁଏ ନାହିଁ।",
   "social.github": "GitHub",
   "social.huggingface": "Hugging Face",
-  "social.kofi_support": "Ko-fi ରେ ସମର୍ଥନ କରନ୍ତୁ"
+  "social.kofi_support": "Ko-fi ରେ ସମର୍ଥନ କରନ୍ତୁ",
+  "tab.channels": "ଚ୍ୟାନେଲ",
+  "main.input_title": "ଚ୍ୟାନେଲ ଇନପୁଟ",
+  "main.output_title": "ଗନ୍ତବ୍ୟ ଏବଂ ଫର୍ମାଟ",
+  "button.open_settings": "Settingsରେ ବଦଳାନ୍ତୁ",
+  "settings.display_title": "ପ୍ରଦର୍ଶନ"
 }

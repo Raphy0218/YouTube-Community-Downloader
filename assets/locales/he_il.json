@@ -57,7 +57,7 @@
   "button.copy_path": "העתק נתיב",
   "thumbs.empty": "אין עדיין תמונות בתיקיית הפלט. לחץ על \"טען מחדש\" לאחר ההורדה.",
   "thumbs.no_preview": "(אין תצוגה מקדימה)",
-  "cli.usage": "YouTube Community Downloader v1.1.0\nהורדה מרוכזת של תמונות מפוסטים בקהילת YouTube, מסודרות לפי ערוץ.\n\nשימוש:\n  youtube-community-downloader            הפעלת ממשק המשתמש\n  youtube-community-downloader-cli [options] <channel...>\n\nאפשרויות:\n  -o, --output <folder>     תיקיית פלט (ברירת מחדל: ./downloads)\n      --max-posts <count>   מגבלת פוסטים לכל ערוץ (0 = ללא הגבלה, ברירת מחדל)\n      --all                 עיבוד כל הערוצים הרשומים המופעלים\n      --resume              המשך המשימה הלא גמורה (הפורמטים מתחילת המשימה)\n      --image-format <fmt>  פורמט תמונה סטטית: original/jpg/png/jxl/webp\n      --anim-format <fmt>   פורמט אנימציה: original/gif/mp4/mov/webm\n      --quality <1-100>     איכות עבור JPG/WebP/JXL/וידאו (ברירת מחדל: ההגדרה או 92)\n      --ffmpeg <path>       נתיב ל-ffmpeg (עבור JXL/וידאו; ברירת מחדל: זיהוי אוטומטי)\n                            פורמט/איכות/ffmpeg יורשים את הגדרות ממשק המשתמש אם הושמטו\n      --lang <language>     שפת תצוגה: system/ja_jp/en_us/zh_cn/... (ברירת מחדל: הגדרת ממשק המשתמש או המערכת)\n  -h, --help                הצגת עזרה זו\n\nערוצים (ניתן לציין כמה):\n  @handle / UC... (מזהה ערוץ) / https://www.youtube.com/@handle וכו׳\n\nסביבה:\n  YTCD_COOKIE   מחרוזת כותרת Cookie אופציונלית (פוסטים לחברים בלבד וכו׳; אין צורך לפוסטים ציבוריים)\n",
+  "cli.usage": "YouTube Community Downloader v1.2.0\nהורדה מרוכזת של תמונות מפוסטים בקהילת YouTube, מסודרות לפי ערוץ.\n\nשימוש:\n  youtube-community-downloader            הפעלת ממשק המשתמש\n  youtube-community-downloader-cli [options] <channel...>\n\nאפשרויות:\n  -o, --output <folder>     תיקיית פלט (ברירת מחדל: ./downloads)\n      --max-posts <count>   מגבלת פוסטים לכל ערוץ (0 = ללא הגבלה, ברירת מחדל)\n      --all                 עיבוד כל הערוצים הרשומים המופעלים\n      --resume              המשך המשימה הלא גמורה (הפורמטים מתחילת המשימה)\n      --image-format <fmt>  פורמט תמונה סטטית: original/jpg/png/jxl/webp\n      --anim-format <fmt>   פורמט אנימציה: original/gif/mp4/mov/webm\n      --quality <1-100>     איכות עבור JPG/WebP/JXL/וידאו (ברירת מחדל: ההגדרה או 92)\n      --ffmpeg <path>       נתיב ל-ffmpeg (עבור JXL/וידאו; ברירת מחדל: זיהוי אוטומטי)\n                            פורמט/איכות/ffmpeg יורשים את הגדרות ממשק המשתמש אם הושמטו\n      --lang <language>     שפת תצוגה: system/ja_jp/en_us/zh_cn/... (ברירת מחדל: הגדרת ממשק המשתמש או המערכת)\n  -h, --help                הצגת עזרה זו\n\nערוצים (ניתן לציין כמה):\n  @handle / UC... (מזהה ערוץ) / https://www.youtube.com/@handle וכו׳\n\nסביבה:\n  YTCD_COOKIE   מחרוזת כותרת Cookie אופציונלית (פוסטים לחברים בלבד וכו׳; אין צורך לפוסטים ציבוריים)\n",
   "cli.err.output": "--output דורש תיקייה",
   "cli.err.max_posts": "--max-posts דורש מספר",
   "cli.err.image_format": "--image-format חייב להיות אחד מ-original/jpg/png/jxl/webp",
@@ -91,5 +91,10 @@
   "account.howto": "1. התחבר ל-YouTube בדפדפן שלך.\n2. פתח את כלי המפתחים (F12), לשונית Network, ובחר בקשה ל-youtube.com.\n3. העתק את הערך של כותרת הבקשה Cookie: והדבק אותו כאן.\nלעולם אל תזין את הסיסמה שלך באפליקציה זו. העוגיה משמשת בזיכרון בלבד ולעולם אינה נשמרת.",
   "social.github": "GitHub",
   "social.huggingface": "Hugging Face",
-  "social.kofi_support": "תמיכה ב-Ko-fi"
+  "social.kofi_support": "תמיכה ב-Ko-fi",
+  "tab.channels": "ערוצים",
+  "main.input_title": "הזנת ערוץ",
+  "main.output_title": "יעד ופורמט",
+  "button.open_settings": "שנה ב-Settings",
+  "settings.display_title": "תצוגה"
 }

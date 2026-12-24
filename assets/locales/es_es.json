@@ -57,7 +57,7 @@
   "button.copy_path": "Copiar ruta",
   "thumbs.empty": "Aún no hay imágenes en la carpeta de salida. Pulsa \"Recargar\" después de descargar.",
   "thumbs.no_preview": "(sin vista previa)",
-  "cli.usage": "YouTube Community Downloader v1.1.0\nDescarga por lotes imágenes de publicaciones de la comunidad de YouTube, organizadas por canal.\n\nUso:\n  youtube-community-downloader            Iniciar la GUI\n  youtube-community-downloader-cli [options] <channel...>\n\nOpciones:\n  -o, --output <folder>     Carpeta de salida (predeterminada: ./downloads)\n      --max-posts <count>   Límite de publicaciones por canal (0 = sin límite, predeterminado)\n      --all                 Procesar todos los canales registrados activados\n      --resume              Continuar el trabajo sin terminar (formatos del inicio del trabajo)\n      --image-format <fmt>  Formato de imagen fija: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Formato de animación: original/gif/mp4/mov/webm\n      --quality <1-100>     Calidad para JPG/WebP/JXL/vídeo (predeterminada: ajuste o 92)\n      --ffmpeg <path>       Ruta de ffmpeg (para JXL/vídeo; predeterminada: detección automática)\n                            Si se omiten, el formato/la calidad/ffmpeg heredan los ajustes de la GUI\n      --lang <language>     Idioma de visualización: system/ja_jp/en_us/zh_cn/ko_kr/... (48)\n  -h, --help                Mostrar esta ayuda\n\nCanales (se permiten varios):\n  @handle / UC... / https://www.youtube.com/@handle etc.\n\nEntorno:\n  YTCD_COOKIE   Cadena opcional del encabezado Cookie (publicaciones solo para miembros, etc.; no necesaria para publicaciones públicas)\n",
+  "cli.usage": "YouTube Community Downloader v1.2.0\nDescarga por lotes imágenes de publicaciones de la comunidad de YouTube, organizadas por canal.\n\nUso:\n  youtube-community-downloader            Iniciar la GUI\n  youtube-community-downloader-cli [options] <channel...>\n\nOpciones:\n  -o, --output <folder>     Carpeta de salida (predeterminada: ./downloads)\n      --max-posts <count>   Límite de publicaciones por canal (0 = sin límite, predeterminado)\n      --all                 Procesar todos los canales registrados activados\n      --resume              Continuar el trabajo sin terminar (formatos del inicio del trabajo)\n      --image-format <fmt>  Formato de imagen fija: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Formato de animación: original/gif/mp4/mov/webm\n      --quality <1-100>     Calidad para JPG/WebP/JXL/vídeo (predeterminada: ajuste o 92)\n      --ffmpeg <path>       Ruta de ffmpeg (para JXL/vídeo; predeterminada: detección automática)\n                            Si se omiten, el formato/la calidad/ffmpeg heredan los ajustes de la GUI\n      --lang <language>     Idioma de visualización: system/ja_jp/en_us/zh_cn/ko_kr/... (48)\n  -h, --help                Mostrar esta ayuda\n\nCanales (se permiten varios):\n  @handle / UC... / https://www.youtube.com/@handle etc.\n\nEntorno:\n  YTCD_COOKIE   Cadena opcional del encabezado Cookie (publicaciones solo para miembros, etc.; no necesaria para publicaciones públicas)\n",
   "cli.err.output": "--output requiere una carpeta",
   "cli.err.max_posts": "--max-posts requiere un número",
   "cli.err.image_format": "--image-format debe ser uno de original/jpg/png/jxl/webp",
@@ -91,5 +91,10 @@
   "account.howto": "1. Inicia sesión en YouTube en tu navegador.\n2. Abre las herramientas de desarrollo (F12), la pestaña Red, y selecciona una solicitud a youtube.com.\n3. Copia el valor del encabezado de solicitud Cookie: y pégalo aquí.\nNunca introduzcas tu contraseña en esta aplicación. La cookie se usa solo en memoria y nunca se guarda.",
   "social.github": "GitHub",
   "social.huggingface": "Hugging Face",
-  "social.kofi_support": "Apoyar en Ko-fi"
+  "social.kofi_support": "Apoyar en Ko-fi",
+  "tab.channels": "Canales",
+  "main.input_title": "Entrada de canal",
+  "main.output_title": "Destino y formato",
+  "button.open_settings": "Cambiar en Settings",
+  "settings.display_title": "Pantalla"
 }

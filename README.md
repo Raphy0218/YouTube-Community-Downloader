@@ -11,11 +11,11 @@ Developer: Muse AI
 
 ## ダウンロード / Download
 
-配布ZIP（`YouTube-Community-Downloader-v1.1.0.zip`、GUI/CLI exe・README・LICENSE・locales入り）は、以下のいずれかから入手できます。
+配布ZIP（`YouTube-Community-Downloader-v1.2.0.zip`、GUI/CLI exe・README・LICENSE・locales入り）は、以下のいずれかから入手できます。
 
-The distribution ZIP (`YouTube-Community-Downloader-v1.1.0.zip`, containing the GUI/CLI executables, README, LICENSE, and locales) is available from any of the following:
+The distribution ZIP (`YouTube-Community-Downloader-v1.2.0.zip`, containing the GUI/CLI executables, README, LICENSE, and locales) is available from any of the following:
 
-- GitHub Release: https://github.com/Raphy0218/YouTube-Community-Downloader/releases/tag/v1.1.0
+- GitHub Release: https://github.com/Raphy0218/YouTube-Community-Downloader/releases/tag/v1.2.0
 - Hugging Face: https://huggingface.co/Raphy0218/YouTube-Community-Downloader
 - Ko-fi: https://ko-fi.com/s/5a23b24449
 
@@ -262,6 +262,26 @@ cargo build --release
 （取得元の詳細は下記「変更履歴」の Github v1 の項を参照）。
 
 ## 変更履歴
+
+### v1.2.0の変更点
+
+- GUIを整えました（機能・保存形式・設定ファイル形式は従来どおりです）。
+  - 左サイドバーに「登録チャンネル」カテゴリーを分離し、登録件数を
+    バッジ表示しました。追加・削除・有効/無効の管理はこの画面で行い、
+    メイン画面からも件数確認と一括実行ができます。
+  - メイン画面を「①チャンネル入力 → ②保存先と形式」のカード分けにし、
+    保存先・保存形式・品質の現在値をメインで確認できるようにしました
+    （変更は従来どおりSettings、保存先はドラッグ&ドロップでも指定可）。
+  - 下部に固定アクションバーを追加し、開始ボタンを大きくしました。
+    再開・キャンセルはその脇にあります。
+  - サムネイル一覧をカード表示にし、推定投稿日と投稿内の枚数を
+    カード下部に表示しました（クリック拡大・フォルダで開く・
+    パスコピーは従来どおり）。
+  - Settings／アカウントもカテゴリーごとにカード分けしました。
+  - テーマ切替（システム／ダーク／ライト）と赤アクセントは従来どおりです。
+- 新規UI文言5キーを48言語すべてに追加しました（全98キー）。
+- 移行: 設定・登録チャンネル・未完了ジョブは
+  `%APPDATA%\YouTubeCommunityDownloader\state.json` をそのまま引き継げます。
 
 ### v1.1.0の変更点
 

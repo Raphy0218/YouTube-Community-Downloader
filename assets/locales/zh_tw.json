@@ -57,7 +57,7 @@
   "button.copy_path": "複製路徑",
   "thumbs.empty": "輸出資料夾中還沒有圖片。下載後請按「重新載入」。",
   "thumbs.no_preview": "（無預覽）",
-  "cli.usage": "YouTube Community Downloader v1.1.0\n依頻道批次下載 YouTube 社群貼文圖片。\n\n用法：\n  youtube-community-downloader            啟動 GUI\n  youtube-community-downloader-cli [options] <channel...>\n\n選項：\n  -o, --output <folder>     輸出資料夾（預設：./downloads）\n      --max-posts <count>   每個頻道的貼文上限（0 = 無限制，預設）\n      --all                 處理全部已啟用的已註冊頻道\n      --resume              繼續未完成的工作（使用工作開始時的格式）\n      --image-format <fmt>  靜態圖片格式: original/jpg/png/jxl/webp\n      --anim-format <fmt>   動畫格式: original/gif/mp4/mov/webm\n      --quality <1-100>     JPG/WebP/JXL/影片的品質（預設：設定值或 92）\n      --ffmpeg <path>       ffmpeg 路徑（用於 JXL/影片；預設：自動偵測）\n                            若省略，格式/品質/ffmpeg 將繼承 GUI 設定\n      --lang <language>     顯示語言: system/ja_jp/en_us/zh_cn/ko_kr/... (48)\n  -h, --help                顯示此說明\n\n頻道（可指定多個）：\n  @handle / UC... / https://www.youtube.com/@handle 等\n\n環境變數：\n  YTCD_COOKIE   選填的 Cookie 標頭字串（會員專屬貼文等；公開貼文不需要）\n",
+  "cli.usage": "YouTube Community Downloader v1.2.0\n依頻道批次下載 YouTube 社群貼文圖片。\n\n用法：\n  youtube-community-downloader            啟動 GUI\n  youtube-community-downloader-cli [options] <channel...>\n\n選項：\n  -o, --output <folder>     輸出資料夾（預設：./downloads）\n      --max-posts <count>   每個頻道的貼文上限（0 = 無限制，預設）\n      --all                 處理全部已啟用的已註冊頻道\n      --resume              繼續未完成的工作（使用工作開始時的格式）\n      --image-format <fmt>  靜態圖片格式: original/jpg/png/jxl/webp\n      --anim-format <fmt>   動畫格式: original/gif/mp4/mov/webm\n      --quality <1-100>     JPG/WebP/JXL/影片的品質（預設：設定值或 92）\n      --ffmpeg <path>       ffmpeg 路徑（用於 JXL/影片；預設：自動偵測）\n                            若省略，格式/品質/ffmpeg 將繼承 GUI 設定\n      --lang <language>     顯示語言: system/ja_jp/en_us/zh_cn/ko_kr/... (48)\n  -h, --help                顯示此說明\n\n頻道（可指定多個）：\n  @handle / UC... / https://www.youtube.com/@handle 等\n\n環境變數：\n  YTCD_COOKIE   選填的 Cookie 標頭字串（會員專屬貼文等；公開貼文不需要）\n",
   "cli.err.output": "--output 需要指定資料夾",
   "cli.err.max_posts": "--max-posts 需要指定數字",
   "cli.err.image_format": "--image-format 必須是 original/jpg/png/jxl/webp 之一",
@@ -91,5 +91,10 @@
   "account.howto": "1. 在瀏覽器中登入 YouTube。\n2. 開啟開發者工具（F12）的「網路」分頁，選擇一個傳送至 youtube.com 的要求。\n3. 複製 Cookie: 要求標頭的值，並貼上到此處。\n切勿在本應用程式中輸入密碼。Cookie 僅在記憶體中使用，絕不儲存。",
   "social.github": "GitHub",
   "social.huggingface": "Hugging Face",
-  "social.kofi_support": "在 Ko-fi 上支持"
+  "social.kofi_support": "在 Ko-fi 上支持",
+  "tab.channels": "註冊頻道",
+  "main.input_title": "頻道輸入",
+  "main.output_title": "儲存位置與格式",
+  "button.open_settings": "在 Settings 中變更",
+  "settings.display_title": "顯示"
 }

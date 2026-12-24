@@ -57,7 +57,7 @@
   "button.copy_path": "பாதையை நகலெடுக்கவும்",
   "thumbs.empty": "வெளியீட்டு கோப்புறையில் இன்னும் படங்கள் இல்லை. பதிவிறக்கிய பிறகு \"மீண்டும் ஏற்றவும்\" என்பதை அழுத்தவும்.",
   "thumbs.no_preview": "(முன்னோட்டம் இல்லை)",
-  "cli.usage": "YouTube Community Downloader v1.1.0\nசேனல் வாரியாக ஒழுங்கமைத்து YouTube சமூக இடுகை படங்களைத் தொகுதியாகப் பதிவிறக்கவும்.\n\nபயன்பாடு:\n  youtube-community-downloader            GUIஐத் தொடங்கவும்\n  youtube-community-downloader-cli [விருப்பங்கள்] <சேனல்...>\n\nவிருப்பங்கள்:\n  -o, --output <கோப்புறை>  வெளியீட்டு கோப்புறை (இயல்புநிலை: ./downloads)\n      --max-posts <எண்ணிக்கை> சேனலுக்கு இடுகை வரம்பு (0 = வரம்பற்றது, இயல்புநிலை)\n      --all                 இயக்கப்பட்ட பதிவு சேனல்கள் அனைத்தையும் செயலாக்கவும்\n      --resume              முடிவடையாத வேலையைத் தொடரவும் (வேலை தொடங்கிய வடிவங்கள்)\n      --image-format <fmt>  நிலையான பட வடிவம்: original/jpg/png/jxl/webp\n      --anim-format <fmt>   அனிமேஷன் வடிவம்: original/gif/mp4/mov/webm\n      --quality <1-100>     JPG/WebP/JXL/வீடியோ தரம் (இயல்புநிலை: அமைப்பு அல்லது 92)\n      --ffmpeg <பாதை>       ffmpeg பாதை (JXL/வீடியோவுக்கு; இயல்புநிலை: தானாகக் கண்டறியவும்)\n                            விட்டுவிட்டால் வடிவம்/தரம்/ffmpeg GUI அமைப்புகளை எடுக்கும்\n      --lang <மொழி>         காட்சி மொழி: system/ja_jp/en_us/zh_cn/... (இயல்புநிலை: GUI அமைப்பு அல்லது system)\n  -h, --help                இந்த உதவியைக் காட்டவும்\n\nசேனல்கள் (பல அனுமதிக்கப்படும்):\n  @handle / UC... (சேனல் ID) / https://www.youtube.com/@handle போன்றவை\n\nசூழல்:\n  YTCD_COOKIE   விருப்ப Cookie தலைப்பு சரம் (உறுப்பினர்களுக்கு மட்டுமான இடுகைகள் போன்றவை; பொது இடுகைகளுக்குத் தேவையில்லை)\n",
+  "cli.usage": "YouTube Community Downloader v1.2.0\nசேனல் வாரியாக ஒழுங்கமைத்து YouTube சமூக இடுகை படங்களைத் தொகுதியாகப் பதிவிறக்கவும்.\n\nபயன்பாடு:\n  youtube-community-downloader            GUIஐத் தொடங்கவும்\n  youtube-community-downloader-cli [விருப்பங்கள்] <சேனல்...>\n\nவிருப்பங்கள்:\n  -o, --output <கோப்புறை>  வெளியீட்டு கோப்புறை (இயல்புநிலை: ./downloads)\n      --max-posts <எண்ணிக்கை> சேனலுக்கு இடுகை வரம்பு (0 = வரம்பற்றது, இயல்புநிலை)\n      --all                 இயக்கப்பட்ட பதிவு சேனல்கள் அனைத்தையும் செயலாக்கவும்\n      --resume              முடிவடையாத வேலையைத் தொடரவும் (வேலை தொடங்கிய வடிவங்கள்)\n      --image-format <fmt>  நிலையான பட வடிவம்: original/jpg/png/jxl/webp\n      --anim-format <fmt>   அனிமேஷன் வடிவம்: original/gif/mp4/mov/webm\n      --quality <1-100>     JPG/WebP/JXL/வீடியோ தரம் (இயல்புநிலை: அமைப்பு அல்லது 92)\n      --ffmpeg <பாதை>       ffmpeg பாதை (JXL/வீடியோவுக்கு; இயல்புநிலை: தானாகக் கண்டறியவும்)\n                            விட்டுவிட்டால் வடிவம்/தரம்/ffmpeg GUI அமைப்புகளை எடுக்கும்\n      --lang <மொழி>         காட்சி மொழி: system/ja_jp/en_us/zh_cn/... (இயல்புநிலை: GUI அமைப்பு அல்லது system)\n  -h, --help                இந்த உதவியைக் காட்டவும்\n\nசேனல்கள் (பல அனுமதிக்கப்படும்):\n  @handle / UC... (சேனல் ID) / https://www.youtube.com/@handle போன்றவை\n\nசூழல்:\n  YTCD_COOKIE   விருப்ப Cookie தலைப்பு சரம் (உறுப்பினர்களுக்கு மட்டுமான இடுகைகள் போன்றவை; பொது இடுகைகளுக்குத் தேவையில்லை)\n",
   "cli.err.output": "--outputக்கு கோப்புறை தேவை",
   "cli.err.max_posts": "--max-postsக்கு எண் தேவை",
   "cli.err.image_format": "--image-format என்பது original/jpg/png/jxl/webp இவற்றில் ஒன்றாக இருக்க வேண்டும்",
@@ -91,5 +91,10 @@
   "account.howto": "1. உங்கள் உலாவியில் YouTube-இல் உள்நுழையவும்.\n2. டெவலப்பர் கருவிகளைத் திறந்து (F12), Network தாவலில் youtube.com-க்கான கோரிக்கையைத் தேர்ந்தெடுக்கவும்.\n3. Cookie: கோரிக்கைத் தலைப்பின் மதிப்பை நகலெடுத்து இங்கே ஒட்டவும்.\nஇந்தச் செயலியில் உங்கள் கடவுச்சொல்லை ஒருபோதும் உள்ளிடாதீர்கள். குக்கீ நினைவகத்தில் மட்டுமே பயன்படுத்தப்படுகிறது, ஒருபோதும் சேமிக்கப்படாது.",
   "social.github": "GitHub",
   "social.huggingface": "Hugging Face",
-  "social.kofi_support": "Ko-fi-இல் ஆதரிக்கவும்"
+  "social.kofi_support": "Ko-fi-இல் ஆதரிக்கவும்",
+  "tab.channels": "சேனல்கள்",
+  "main.input_title": "சேனல் உள்ளீடு",
+  "main.output_title": "இலக்கு மற்றும் வடிவம்",
+  "button.open_settings": "Settings-இல் மாற்றவும்",
+  "settings.display_title": "காட்சி"
 }

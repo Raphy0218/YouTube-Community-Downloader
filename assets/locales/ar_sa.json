@@ -57,7 +57,7 @@
   "button.copy_path": "نسخ المسار",
   "thumbs.empty": "لا توجد صور في مجلد الإخراج بعد. اضغط \"إعادة التحميل\" بعد التنزيل.",
   "thumbs.no_preview": "(لا توجد معاينة)",
-  "cli.usage": "YouTube Community Downloader v1.1.0\nنزّل صور منشورات مجتمع YouTube دفعة واحدة، مرتبة حسب القناة.\n\nالاستخدام:\n  youtube-community-downloader            بدء واجهة المستخدم الرسومية\n  youtube-community-downloader-cli [options] <channel...>\n\nالخيارات:\n  -o, --output <folder>     مجلد الإخراج (الافتراضي: ./downloads)\n      --max-posts <count>   حد المنشورات لكل قناة (0 = بلا حد، افتراضي)\n      --all                 معالجة جميع القنوات المسجلة المفعلة\n      --resume              استئناف المهمة غير المكتملة (تنسيقات بدء المهمة)\n      --image-format <fmt>  تنسيق الصورة الثابتة: original/jpg/png/jxl/webp\n      --anim-format <fmt>   تنسيق الرسوم المتحركة: original/gif/mp4/mov/webm\n      --quality <1-100>     جودة JPG/WebP/JXL/الفيديو (الافتراضية: الإعداد أو 92)\n      --ffmpeg <path>       مسار ffmpeg (لـ JXL/الفيديو؛ الافتراضي: اكتشاف تلقائي)\n                            إذا حُذفت، ترث التنسيق/الجودة/ffmpeg إعدادات واجهة المستخدم\n      --lang <language>     لغة العرض: system/ja_jp/en_us/zh_cn/ko_kr/... (48)\n  -h, --help                عرض هذه المساعدة\n\nالقنوات (يُسمح بعدة):\n  @handle / UC... / https://www.youtube.com/@handle إلخ\n\nالبيئة:\n  YTCD_COOKIE   سلسلة ترويسة Cookie اختيارية (منشورات الأعضاء فقط وغيرها؛ غير مطلوبة للمنشورات العامة)\n",
+  "cli.usage": "YouTube Community Downloader v1.2.0\nنزّل صور منشورات مجتمع YouTube دفعة واحدة، مرتبة حسب القناة.\n\nالاستخدام:\n  youtube-community-downloader            بدء واجهة المستخدم الرسومية\n  youtube-community-downloader-cli [options] <channel...>\n\nالخيارات:\n  -o, --output <folder>     مجلد الإخراج (الافتراضي: ./downloads)\n      --max-posts <count>   حد المنشورات لكل قناة (0 = بلا حد، افتراضي)\n      --all                 معالجة جميع القنوات المسجلة المفعلة\n      --resume              استئناف المهمة غير المكتملة (تنسيقات بدء المهمة)\n      --image-format <fmt>  تنسيق الصورة الثابتة: original/jpg/png/jxl/webp\n      --anim-format <fmt>   تنسيق الرسوم المتحركة: original/gif/mp4/mov/webm\n      --quality <1-100>     جودة JPG/WebP/JXL/الفيديو (الافتراضية: الإعداد أو 92)\n      --ffmpeg <path>       مسار ffmpeg (لـ JXL/الفيديو؛ الافتراضي: اكتشاف تلقائي)\n                            إذا حُذفت، ترث التنسيق/الجودة/ffmpeg إعدادات واجهة المستخدم\n      --lang <language>     لغة العرض: system/ja_jp/en_us/zh_cn/ko_kr/... (48)\n  -h, --help                عرض هذه المساعدة\n\nالقنوات (يُسمح بعدة):\n  @handle / UC... / https://www.youtube.com/@handle إلخ\n\nالبيئة:\n  YTCD_COOKIE   سلسلة ترويسة Cookie اختيارية (منشورات الأعضاء فقط وغيرها؛ غير مطلوبة للمنشورات العامة)\n",
   "cli.err.output": "يتطلب --output مجلدًا",
   "cli.err.max_posts": "يتطلب --max-posts رقمًا",
   "cli.err.image_format": "يجب أن يكون --image-format أحد original/jpg/png/jxl/webp",
@@ -91,5 +91,10 @@
   "account.howto": "1. سجّل الدخول إلى YouTube في متصفحك.\n2. افتح أدوات المطور (F12)، علامة تبويب الشبكة، وحدد طلبًا إلى youtube.com.\n3. انسخ قيمة ترويسة طلب Cookie: والصقها هنا.\nلا تُدخل كلمة المرور في هذا التطبيق أبدًا. يُستخدم ملف تعريف الارتباط في الذاكرة فقط ولا يُحفظ أبدًا.",
   "social.github": "GitHub",
   "social.huggingface": "Hugging Face",
-  "social.kofi_support": "ادعم على Ko-fi"
+  "social.kofi_support": "ادعم على Ko-fi",
+  "tab.channels": "القنوات",
+  "main.input_title": "إدخال القناة",
+  "main.output_title": "الوجهة والتنسيق",
+  "button.open_settings": "التغيير في Settings",
+  "settings.display_title": "العرض"
 }

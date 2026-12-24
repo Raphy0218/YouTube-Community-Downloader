@@ -57,7 +57,7 @@
   "button.copy_path": "Salin dalan",
   "thumbs.empty": "Durung ana gambar ing folder asil. Pencet «Muat maneh» sawise ngundhuh.",
   "thumbs.no_preview": "(ora ana pratayang)",
-  "cli.usage": "YouTube Community Downloader v1.1.0\nUndhuh gambar kiriman komunitas YouTube kanthi massal, diatur miturut saluran.\n\nPanggunaan:\n  youtube-community-downloader            Miwiti GUI\n  youtube-community-downloader-cli [pilihan] <saluran...>\n\nPilihan:\n  -o, --output <folder>     Folder asil (gawan: ./downloads)\n      --max-posts <cacahe>  Wates kiriman saben saluran (0 = tanpa wates, gawan)\n      --all                 Proses kabeh saluran kadhaptar sing diaktifake\n      --resume              Terusake pakaryan durung rampung (format wiwitan pakaryan)\n      --image-format <fmt>  Format gambar meneng: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Format animasi: original/gif/mp4/mov/webm\n      --quality <1-100>     Kualitas JPG/WebP/JXL/video (gawan: setelan utawa 92)\n      --ffmpeg <dalan>      Dalan ffmpeg (kanggo JXL/video; gawan: deteksi otomatis)\n                            Format/kualitas/ffmpeg nurun setelan GUI yen ora diisi\n      --lang <basa>         Basa tampilan: system/ja_jp/en_us/zh_cn/... (gawan: setelan GUI utawa system)\n  -h, --help                Tampilake pitulung iki\n\nSaluran (oleh luwih saka siji):\n  @handle / UC... (ID saluran) / https://www.youtube.com/@handle lsp.\n\nLingkungan:\n  YTCD_COOKIE   String header Cookie pilihan (kiriman khusus anggota lsp.; ora dibutuhake kanggo kiriman umum)\n",
+  "cli.usage": "YouTube Community Downloader v1.2.0\nUndhuh gambar kiriman komunitas YouTube kanthi massal, diatur miturut saluran.\n\nPanggunaan:\n  youtube-community-downloader            Miwiti GUI\n  youtube-community-downloader-cli [pilihan] <saluran...>\n\nPilihan:\n  -o, --output <folder>     Folder asil (gawan: ./downloads)\n      --max-posts <cacahe>  Wates kiriman saben saluran (0 = tanpa wates, gawan)\n      --all                 Proses kabeh saluran kadhaptar sing diaktifake\n      --resume              Terusake pakaryan durung rampung (format wiwitan pakaryan)\n      --image-format <fmt>  Format gambar meneng: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Format animasi: original/gif/mp4/mov/webm\n      --quality <1-100>     Kualitas JPG/WebP/JXL/video (gawan: setelan utawa 92)\n      --ffmpeg <dalan>      Dalan ffmpeg (kanggo JXL/video; gawan: deteksi otomatis)\n                            Format/kualitas/ffmpeg nurun setelan GUI yen ora diisi\n      --lang <basa>         Basa tampilan: system/ja_jp/en_us/zh_cn/... (gawan: setelan GUI utawa system)\n  -h, --help                Tampilake pitulung iki\n\nSaluran (oleh luwih saka siji):\n  @handle / UC... (ID saluran) / https://www.youtube.com/@handle lsp.\n\nLingkungan:\n  YTCD_COOKIE   String header Cookie pilihan (kiriman khusus anggota lsp.; ora dibutuhake kanggo kiriman umum)\n",
   "cli.err.output": "--output mbutuhake folder",
   "cli.err.max_posts": "--max-posts mbutuhake angka",
   "cli.err.image_format": "--image-format kudu salah siji saka original/jpg/png/jxl/webp",
@@ -91,5 +91,10 @@
   "account.howto": "1. Mlebu menyang YouTube ing browser sampeyan.\n2. Bukak piranti pangembang (F12), tab Network, lan pilih panyuwunan menyang youtube.com.\n3. Salin nilai header panyuwunan Cookie: lan tempel ing kene.\nAja tau nglebokake sandhi sampeyan ing aplikasi iki. Cookie mung digunakake ing memori lan ora tau disimpen.",
   "social.github": "GitHub",
   "social.huggingface": "Hugging Face",
-  "social.kofi_support": "Dukung ing Ko-fi"
+  "social.kofi_support": "Dukung ing Ko-fi",
+  "tab.channels": "Saluran",
+  "main.input_title": "Input saluran",
+  "main.output_title": "Tujuan & format",
+  "button.open_settings": "Owah ing Settings",
+  "settings.display_title": "Tampilan"
 }

@@ -57,7 +57,7 @@
   "button.copy_path": "Kopyahin ang path",
   "thumbs.empty": "Wala pang larawan sa output folder. Pindutin ang «I-reload» pagkatapos mag-download.",
   "thumbs.no_preview": "(walang preview)",
-  "cli.usage": "YouTube Community Downloader v1.1.0\nI-download nang maramihan ang mga larawan ng community post sa YouTube, nakaayos ayon sa channel.\n\nPaggamit:\n  youtube-community-downloader            Simulan ang GUI\n  youtube-community-downloader-cli [mga opsyon] <channel...>\n\nMga opsyon:\n  -o, --output <folder>     Output folder (default: ./downloads)\n      --max-posts <bilang>  Limitasyon ng post bawat channel (0 = walang limitasyon, default)\n      --all                 Iproseso ang lahat ng naka-enable na rehistradong channel\n      --resume              Ipagpatuloy ang hindi natapos na trabaho (mga format sa simula ng trabaho)\n      --image-format <fmt>  Format ng still image: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Format ng animation: original/gif/mp4/mov/webm\n      --quality <1-100>     Kalidad ng JPG/WebP/JXL/video (default: setting o 92)\n      --ffmpeg <path>       Path ng ffmpeg (para sa JXL/video; default: awtomatikong tukuyin)\n                            Minamana ang format/kalidad/ffmpeg sa GUI setting kung aalisin\n      --lang <wika>         Wikang ipinapakita: system/ja_jp/en_us/zh_cn/... (default: GUI setting o system)\n  -h, --help                Ipakita ang tulong na ito\n\nMga channel (maaaring marami):\n  @handle / UC... (channel ID) / https://www.youtube.com/@handle atbp.\n\nEnvironment:\n  YTCD_COOKIE   Opsiyonal na Cookie header string (members-only post atbp.; hindi kailangan sa pampublikong post)\n",
+  "cli.usage": "YouTube Community Downloader v1.2.0\nI-download nang maramihan ang mga larawan ng community post sa YouTube, nakaayos ayon sa channel.\n\nPaggamit:\n  youtube-community-downloader            Simulan ang GUI\n  youtube-community-downloader-cli [mga opsyon] <channel...>\n\nMga opsyon:\n  -o, --output <folder>     Output folder (default: ./downloads)\n      --max-posts <bilang>  Limitasyon ng post bawat channel (0 = walang limitasyon, default)\n      --all                 Iproseso ang lahat ng naka-enable na rehistradong channel\n      --resume              Ipagpatuloy ang hindi natapos na trabaho (mga format sa simula ng trabaho)\n      --image-format <fmt>  Format ng still image: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Format ng animation: original/gif/mp4/mov/webm\n      --quality <1-100>     Kalidad ng JPG/WebP/JXL/video (default: setting o 92)\n      --ffmpeg <path>       Path ng ffmpeg (para sa JXL/video; default: awtomatikong tukuyin)\n                            Minamana ang format/kalidad/ffmpeg sa GUI setting kung aalisin\n      --lang <wika>         Wikang ipinapakita: system/ja_jp/en_us/zh_cn/... (default: GUI setting o system)\n  -h, --help                Ipakita ang tulong na ito\n\nMga channel (maaaring marami):\n  @handle / UC... (channel ID) / https://www.youtube.com/@handle atbp.\n\nEnvironment:\n  YTCD_COOKIE   Opsiyonal na Cookie header string (members-only post atbp.; hindi kailangan sa pampublikong post)\n",
   "cli.err.output": "Kailangan ng folder ang --output",
   "cli.err.max_posts": "Kailangan ng numero ang --max-posts",
   "cli.err.image_format": "Dapat isa ang --image-format sa original/jpg/png/jxl/webp",
@@ -91,5 +91,10 @@
   "account.howto": "1. Mag-login sa YouTube sa iyong browser.\n2. Buksan ang developer tools (F12), tab na Network, at pumili ng request sa youtube.com.\n3. Kopyahin ang value ng Cookie: request header at i-paste ito rito.\nHuwag na huwag ilalagay ang iyong password sa app na ito. Ginagamit lamang ang cookie sa memorya at hindi ito kailanman sine-save.",
   "social.github": "GitHub",
   "social.huggingface": "Hugging Face",
-  "social.kofi_support": "Suportahan sa Ko-fi"
+  "social.kofi_support": "Suportahan sa Ko-fi",
+  "tab.channels": "Mga channel",
+  "main.input_title": "Input ng channel",
+  "main.output_title": "Destinasyon at format",
+  "button.open_settings": "Baguhin sa Settings",
+  "settings.display_title": "Display"
 }

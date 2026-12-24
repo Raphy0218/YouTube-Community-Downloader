@@ -51,13 +51,13 @@ fn main() -> eframe::Result<()> {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([880.0, 780.0])
             .with_min_inner_size([640.0, 560.0])
-            .with_title("YouTube Community Downloader v1.1.0")
+            .with_title("YouTube Community Downloader v1.2.0")
             .with_icon(app_icon()),
         ..Default::default()
     };
     startup_log("run_native call");
     let result = eframe::run_native(
-        "YouTube Community Downloader v1.1.0",
+        "YouTube Community Downloader v1.2.0",
         options,
         Box::new(|cc| {
             startup_log("creator called");
@@ -165,11 +165,14 @@ enum View {
     Thumbs,
 }
 
-/// トップレベルのタブ（v6）。左サイドナビで切り替える。
+/// トップレベルのタブ（v6、v1.2.0で登録チャンネルを分離）。
+/// 左サイドナビで切り替える。
 #[derive(PartialEq, Clone, Copy)]
 enum MainTab {
     /// メイン（ダウンロードの主機能）
     Main,
+    /// 登録チャンネル（追加・削除・有効/無効・一括巡回）
+    Channels,
     /// Settings（言語・テーマ・保存先・保存形式）
     Settings,
     /// アカウント（アカウント名メモ・Cookie・接続テスト）
@@ -206,6 +209,8 @@ struct App {
     ffmpeg_info: Option<(PathBuf, String, bool)>,
     // サムネイル一覧
     thumb_files: Vec<PathBuf>,
+    /// 親フォルダごとの画像数（サムネイルカードの枚数表示用）
+    thumb_counts: HashMap<PathBuf, usize>,
     thumb_textures: HashMap<PathBuf, egui::TextureHandle>,
     thumb_order: VecDeque<PathBuf>,
     thumb_failed: HashSet<PathBuf>,
@@ -255,6 +260,7 @@ impl App {
             test_message: None,
             ffmpeg_info: None,
             thumb_files: Vec::new(),
+            thumb_counts: HashMap::new(),
             thumb_textures: HashMap::new(),
             thumb_order: VecDeque::new(),
             thumb_failed: HashSet::new(),
@@ -379,6 +385,29 @@ impl App {
         });
     }
 
+    /// メインの入力欄のチャンネルを実行する（アクションバー用）。
+    fn start_input_channels(&mut self) {
+        let channels: Vec<String> = self
+            .channels_text
+            .lines()
+            .map(|l| l.trim().to_string())
+            .filter(|l| !l.is_empty())
+            .collect();
+        self.start_channels(channels);
+    }
+
+    /// 有効な登録チャンネルを一括実行する（アクションバー用）。
+    fn start_registered_channels(&mut self) {
+        let channels: Vec<String> = self
+            .settings
+            .channels
+            .iter()
+            .filter(|c| c.enabled)
+            .map(|c| c.input.clone())
+            .collect();
+        self.start_channels(channels);
+    }
+
     fn start_resume(&mut self) {
         self.spawn_worker(|cookie, cancel, emit| {
             resume_job(cookie, cancel, emit);
@@ -434,6 +463,12 @@ impl App {
         let mut files = Vec::new();
         collect_images(&dir, &mut files, 0);
         files.sort();
+        self.thumb_counts.clear();
+        for file in &files {
+            if let Some(parent) = file.parent() {
+                *self.thumb_counts.entry(parent.to_path_buf()).or_insert(0) += 1;
+            }
+        }
         self.thumb_files = files;
     }
 
@@ -729,6 +764,92 @@ fn support_text(ui: &mut egui::Ui, text: &str) {
     );
 }
 
+/// カード枠（v1.2.0）。パネル地より一段明るい面に細い境界線と
+/// 大きめの角丸を付け、カテゴリーのまとまりを見分けやすくする。
+/// ダーク（墨色）／ライト（生成り）の両テーマで成立するよう
+/// Visualsの色だけから組み立てる。
+fn card<R>(ui: &mut egui::Ui, add_contents: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    let visuals = ui.visuals();
+    egui::Frame::new()
+        .fill(visuals.window_fill)
+        .stroke(egui::Stroke::new(
+            1.0_f32,
+            visuals.widgets.noninteractive.bg_stroke.color,
+        ))
+        .corner_radius(egui::CornerRadius::same(10))
+        .inner_margin(egui::Margin::same(12))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            add_contents(ui)
+        })
+        .inner
+}
+
+/// 手順カードの見出し（①②③＋赤い番号）。
+fn step_heading(ui: &mut egui::Ui, step: &str, text: &str) {
+    ui.horizontal(|ui| {
+        ui.label(
+            egui::RichText::new(step)
+                .strong()
+                .size(16.0)
+                .color(egui::Color32::from_rgb(200, 30, 30)),
+        );
+        ui.label(egui::RichText::new(text).strong().size(15.0));
+    });
+    ui.add_space(4.0);
+}
+
+/// 文字列先頭が `YYYY-MM-DD` 形式ならその部分を返す。
+fn date_prefix(text: &str) -> Option<&str> {
+    let bytes = text.as_bytes();
+    if bytes.len() < 10 {
+        return None;
+    }
+    let digit = |i: usize| bytes[i].is_ascii_digit();
+    if digit(0)
+        && digit(1)
+        && digit(2)
+        && digit(3)
+        && bytes[4] == b'-'
+        && digit(5)
+        && digit(6)
+        && bytes[7] == b'-'
+        && digit(8)
+        && digit(9)
+    {
+        Some(&text[..10])
+    } else {
+        None
+    }
+}
+
+/// サムネイルカードの補助ラベル（推定投稿日 × 枚数）。
+/// 投稿フォルダ内（`投稿日_投稿ID/連番_画像ID`）はフォルダ名の日付と
+/// 同フォルダの枚数、チャンネル直下の1枚投稿
+/// （`投稿日_投稿ID_連番_画像ID`）はファイル名の日付と1枚を表示する。
+fn thumb_meta_label(path: &Path, sibling_count: usize) -> String {
+    let parent_name = path
+        .parent()
+        .and_then(|p| p.file_name())
+        .map(|n| n.to_string_lossy().to_string())
+        .unwrap_or_default();
+    if let Some(date) = date_prefix(&parent_name) {
+        return format!("{date} ×{sibling_count}");
+    }
+    let file_name = path
+        .file_name()
+        .map(|n| n.to_string_lossy().to_string())
+        .unwrap_or_default();
+    if let Some(date) = date_prefix(&file_name) {
+        return format!("{date} ×1");
+    }
+    if parent_name.is_empty() {
+        format!("×{sibling_count}")
+    } else {
+        format!("{parent_name} ×{sibling_count}")
+    }
+}
+
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.poll_events();
@@ -787,7 +908,7 @@ impl eframe::App for App {
         // Twitter-X-Media-Batch-Downloaderの左ナビ型）。
         // タブが3つでも、将来増えても破綻しない縦型にする。
         egui::SidePanel::left("nav")
-            .exact_width(176.0)
+            .exact_width(192.0)
             .resizable(false)
             .show(ctx, |ui| {
                 ui.add_space(10.0);
@@ -797,7 +918,7 @@ impl eframe::App for App {
                         .size(17.0),
                 );
                 ui.label(
-                    egui::RichText::new("v1.1.0")
+                    egui::RichText::new("v1.2.0")
                         .small()
                         .color(ui.visuals().weak_text_color()),
                 );
@@ -806,6 +927,14 @@ impl eframe::App for App {
                 ui.add_space(8.0);
                 for (tab, label) in [
                     (MainTab::Main, tr.t("tab.main")),
+                    (
+                        MainTab::Channels,
+                        format!(
+                            "{}  ({})",
+                            tr.t("tab.channels"),
+                            self.settings.channels.len()
+                        ),
+                    ),
                     (MainTab::Settings, tr.t("tab.settings")),
                     (MainTab::Account, tr.t("tab.account")),
                 ] {
@@ -892,8 +1021,51 @@ impl eframe::App for App {
             });
         });
 
+        // 下部固定アクションバー（v1.2.0）。メイン／登録チャンネルでは
+        // 開始ボタンを大きく置き、再開・停止を脇に並べる。
+        // ステータスバーの上に積むので、ログや一覧をスクロールしても残る。
+        if matches!(self.tab, MainTab::Main | MainTab::Channels) {
+            egui::TopBottomPanel::bottom("action_bar").show(ctx, |ui| {
+                ui.add_space(4.0);
+                ui.horizontal(|ui| {
+                    let (label, start_registered) = match self.tab {
+                        MainTab::Channels => (tr.t("button.run_registered"), true),
+                        _ => (tr.t("button.run_input"), false),
+                    };
+                    let start_clicked = ui
+                        .add_enabled(!self.running, primary_button_big(&label))
+                        .clicked();
+                    if ui
+                        .add_enabled(
+                            !self.running && self.unfinished.is_some(),
+                            egui::Button::new(tr.t("button.resume")),
+                        )
+                        .clicked()
+                    {
+                        self.start_resume();
+                    }
+                    if ui
+                        .add_enabled(self.running, egui::Button::new(tr.t("button.cancel")))
+                        .clicked()
+                    {
+                        self.cancel.store(true, Ordering::Relaxed);
+                        self.set_status("status.cancelling");
+                    }
+                    if start_clicked {
+                        if start_registered {
+                            self.start_registered_channels();
+                        } else {
+                            self.start_input_channels();
+                        }
+                    }
+                });
+                ui.add_space(4.0);
+            });
+        }
+
         egui::CentralPanel::default().show(ctx, |ui| match self.tab {
             MainTab::Main => self.ui_main(ui, &tr),
+            MainTab::Channels => self.ui_channels(ui, &tr),
             MainTab::Settings => self.ui_settings(ui, &tr),
             MainTab::Account => self.ui_account(ui, &tr),
         });
@@ -948,8 +1120,10 @@ impl App {
         }
     }
 
-    /// メインタブ。FastCopy型に「入力 → 実行」を一直線に置き、
-    /// 実行ボタンだけを赤で強調する。ログ/サムネイルは下部タブ。
+    /// メインタブ（v1.2.0でカード化）。
+    /// ①チャンネル入力 → ②保存先と形式の確認 → 下部アクションバーで実行、
+    /// の一直線の流れにする。登録チャンネルの管理は専用カテゴリーへ分離し、
+    /// ここからは件数表示と一括実行・移動だけを置いて導線を保つ。
     fn ui_main(&mut self, ui: &mut egui::Ui, tr: &Translations) {
         ui.heading(tr.t("tab.main"));
         support_text(ui, &tr.t("app.description"));
@@ -970,117 +1144,29 @@ impl App {
                     ("remaining", remaining.to_string()),
                 ],
             );
-            ui.horizontal(|ui| {
-                ui.colored_label(egui::Color32::from_rgb(230, 160, 40), &msg);
-                if ui
-                    .add_enabled(!self.running, egui::Button::new(tr.t("button.resume")))
-                    .clicked()
-                {
-                    self.start_resume();
-                }
-                if ui
-                    .add_enabled(!self.running, egui::Button::new(tr.t("button.discard")))
-                    .clicked()
-                {
-                    self.discard_unfinished();
-                }
-            });
-            ui.add_space(6.0);
-        }
-
-        // 登録チャンネル（グループ枠）
-        ui.group(|ui| {
-            ui.set_width(ui.available_width());
-            group_heading(ui, &tr.t("channels.registered_label"));
-            let mut changed = false;
-            let mut delete_idx: Option<usize> = None;
-            egui::ScrollArea::vertical()
-                .id_salt("registered")
-                .max_height(110.0)
-                .show(ui, |ui| {
-                    if self.settings.channels.is_empty() {
-                        ui.label(tr.t("channels.none"));
+            card(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.colored_label(egui::Color32::from_rgb(230, 160, 40), &msg);
+                    if ui
+                        .add_enabled(!self.running, egui::Button::new(tr.t("button.resume")))
+                        .clicked()
+                    {
+                        self.start_resume();
                     }
-                    for (i, ch) in self.settings.channels.iter_mut().enumerate() {
-                        ui.horizontal(|ui| {
-                            if ui
-                                .add_enabled(
-                                    !self.running,
-                                    egui::Checkbox::new(&mut ch.enabled, ""),
-                                )
-                                .changed()
-                            {
-                                changed = true;
-                            }
-                            ui.label(&ch.input);
-                            if ui
-                                .add_enabled(
-                                    !self.running,
-                                    egui::Button::new(tr.t("button.delete")),
-                                )
-                                .clicked()
-                            {
-                                delete_idx = Some(i);
-                            }
-                        });
+                    if ui
+                        .add_enabled(!self.running, egui::Button::new(tr.t("button.discard")))
+                        .clicked()
+                    {
+                        self.discard_unfinished();
                     }
                 });
-            if let Some(i) = delete_idx {
-                self.settings.channels.remove(i);
-                changed = true;
-            }
-            ui.horizontal(|ui| {
-                ui.add_enabled(
-                    !self.running,
-                    egui::TextEdit::singleline(&mut self.new_channel)
-                        .hint_text(tr.t("channels.new_hint"))
-                        .desired_width(320.0),
-                );
-                if ui
-                    .add_enabled(
-                        !self.running,
-                        egui::Button::new(tr.t("button.add_registered")),
-                    )
-                    .clicked()
-                {
-                    let input = self.new_channel.trim().to_string();
-                    if !input.is_empty() && !self.settings.channels.iter().any(|c| c.input == input)
-                    {
-                        self.settings.channels.push(RegisteredChannel {
-                            input,
-                            enabled: true,
-                        });
-                        self.new_channel.clear();
-                        changed = true;
-                    }
-                }
-                if ui
-                    .add_enabled(
-                        !self.running,
-                        primary_button(&tr.t("button.run_registered")),
-                    )
-                    .clicked()
-                {
-                    let channels: Vec<String> = self
-                        .settings
-                        .channels
-                        .iter()
-                        .filter(|c| c.enabled)
-                        .map(|c| c.input.clone())
-                        .collect();
-                    self.start_channels(channels);
-                }
             });
-            if changed {
-                self.persist_settings();
-            }
-        });
-        ui.add_space(8.0);
+            ui.add_space(8.0);
+        }
 
-        // 単発入力（グループ枠）
-        ui.group(|ui| {
-            ui.set_width(ui.available_width());
-            group_heading(ui, &tr.t("channels.direct_label"));
+        // ① チャンネル入力
+        card(ui, |ui| {
+            step_heading(ui, "①", &tr.t("main.input_title"));
             ui.add_enabled(
                 !self.running,
                 egui::TextEdit::multiline(&mut self.channels_text)
@@ -1088,6 +1174,7 @@ impl App {
                     .desired_rows(3)
                     .desired_width(f32::INFINITY),
             );
+            ui.add_space(4.0);
             ui.horizontal(|ui| {
                 ui.label(tr.t("channels.max_posts"));
                 let mut text = self.settings.max_posts.to_string();
@@ -1101,25 +1188,65 @@ impl App {
                     self.settings.max_posts = text.trim().parse().unwrap_or(0);
                     self.persist_settings();
                 }
+            });
+            ui.add_space(4.0);
+            ui.separator();
+            ui.add_space(4.0);
+            // 登録チャンネルへの導線（一覧・編集は専用カテゴリー）
+            ui.horizontal(|ui| {
+                let enabled = self.settings.channels.iter().filter(|c| c.enabled).count();
                 if ui
-                    .add_enabled(!self.running, primary_button(&tr.t("button.run_input")))
+                    .button(format!(
+                        "{}  ({enabled}/{})",
+                        tr.t("tab.channels"),
+                        self.settings.channels.len()
+                    ))
                     .clicked()
                 {
-                    let channels: Vec<String> = self
-                        .channels_text
-                        .lines()
-                        .map(|l| l.trim().to_string())
-                        .filter(|l| !l.is_empty())
-                        .collect();
-                    self.start_channels(channels);
+                    self.tab = MainTab::Channels;
                 }
                 if ui
-                    .add_enabled(self.running, egui::Button::new(tr.t("button.cancel")))
+                    .add_enabled(
+                        !self.running,
+                        egui::Button::new(tr.t("button.run_registered")),
+                    )
                     .clicked()
                 {
-                    self.cancel.store(true, Ordering::Relaxed);
-                    self.set_status("status.cancelling");
+                    self.start_registered_channels();
                 }
+            });
+        });
+        ui.add_space(8.0);
+
+        // ② 保存先と形式（確認用サマリー。変更はSettings／ドラッグ&ドロップ）
+        card(ui, |ui| {
+            step_heading(ui, "②", &tr.t("main.output_title"));
+            let image_label = match self.settings.formats.image_format {
+                ImageFormat::Original => tr.t("format.original"),
+                other => other.label().to_string(),
+            };
+            let anim_label = match self.settings.formats.anim_format {
+                AnimFormat::Original => tr.t("format.original"),
+                other => other.label().to_string(),
+            };
+            // 2行のコンパクトなサマリー（下のログ／サムネイル領域を圧迫しない）
+            ui.horizontal(|ui| {
+                ui.label(tr.t("output.label"));
+                ui.label(egui::RichText::new(&self.settings.output_dir).monospace());
+                if ui.button(tr.t("button.open_settings")).clicked() {
+                    self.tab = MainTab::Settings;
+                }
+            });
+            ui.horizontal(|ui| {
+                ui.label(format!("{} {}", tr.t("format.still"), image_label));
+                ui.separator();
+                ui.label(format!("{} {}", tr.t("format.animation"), anim_label));
+                ui.separator();
+                ui.label(format!(
+                    "{} {} / 100",
+                    tr.t("format.quality"),
+                    self.settings.formats.quality
+                ));
             });
         });
         ui.add_space(6.0);
@@ -1186,6 +1313,98 @@ impl App {
         }
     }
 
+    /// 登録チャンネルカテゴリー（v1.2.0でメインから分離）。
+    /// 追加・削除・有効/無効の管理に専念し、一括実行は
+    /// 下部アクションバーの大きなボタンから行う。
+    fn ui_channels(&mut self, ui: &mut egui::Ui, tr: &Translations) {
+        ui.heading(format!(
+            "{}  ({})",
+            tr.t("tab.channels"),
+            self.settings.channels.len()
+        ));
+        support_text(ui, &tr.t("channels.registered_label"));
+        ui.add_space(8.0);
+
+        card(ui, |ui| {
+            let mut changed = false;
+            let mut delete_idx: Option<usize> = None;
+            egui::ScrollArea::vertical()
+                .id_salt("registered")
+                .max_height(360.0)
+                .auto_shrink([false, true])
+                .show(ui, |ui| {
+                    if self.settings.channels.is_empty() {
+                        ui.label(tr.t("channels.none"));
+                    }
+                    for (i, ch) in self.settings.channels.iter_mut().enumerate() {
+                        ui.horizontal(|ui| {
+                            if ui
+                                .add_enabled(
+                                    !self.running,
+                                    egui::Checkbox::new(&mut ch.enabled, ""),
+                                )
+                                .changed()
+                            {
+                                changed = true;
+                            }
+                            ui.label(&ch.input);
+                            ui.with_layout(
+                                egui::Layout::right_to_left(egui::Align::Center),
+                                |ui| {
+                                    if ui
+                                        .add_enabled(
+                                            !self.running,
+                                            egui::Button::new(tr.t("button.delete")),
+                                        )
+                                        .clicked()
+                                    {
+                                        delete_idx = Some(i);
+                                    }
+                                },
+                            );
+                        });
+                        ui.separator();
+                    }
+                });
+            if let Some(i) = delete_idx {
+                self.settings.channels.remove(i);
+                changed = true;
+            }
+            ui.add_space(6.0);
+            ui.horizontal(|ui| {
+                let resp = ui.add_enabled(
+                    !self.running,
+                    egui::TextEdit::singleline(&mut self.new_channel)
+                        .hint_text(tr.t("channels.new_hint"))
+                        .desired_width(360.0),
+                );
+                let enter = resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                if ui
+                    .add_enabled(
+                        !self.running,
+                        egui::Button::new(tr.t("button.add_registered")),
+                    )
+                    .clicked()
+                    || enter
+                {
+                    let input = self.new_channel.trim().to_string();
+                    if !input.is_empty() && !self.settings.channels.iter().any(|c| c.input == input)
+                    {
+                        self.settings.channels.push(RegisteredChannel {
+                            input,
+                            enabled: true,
+                        });
+                        self.new_channel.clear();
+                        changed = true;
+                    }
+                }
+            });
+            if changed {
+                self.persist_settings();
+            }
+        });
+    }
+
     /// Settingsタブ。CubePDF/Lhaplus型のグループ枠＋ラベル左整列。
     /// 見出しと「Language」は全言語で固定英語表示。
     fn ui_settings(&mut self, ui: &mut egui::Ui, tr: &Translations) {
@@ -1196,8 +1415,8 @@ impl App {
             .auto_shrink([false, false])
             .show(ui, |ui| {
                 // 表示（Language / テーマ）
-                ui.group(|ui| {
-                    ui.set_width(ui.available_width());
+                card(ui, |ui| {
+                    group_heading(ui, &tr.t("settings.display_title"));
                     egui::Grid::new("settings_display")
                         .num_columns(2)
                         .spacing([16.0, 10.0])
@@ -1269,8 +1488,7 @@ impl App {
                 ui.add_space(8.0);
 
                 // 保存先
-                ui.group(|ui| {
-                    ui.set_width(ui.available_width());
+                card(ui, |ui| {
                     group_heading(ui, &tr.t("output.label"));
                     ui.horizontal(|ui| {
                         let resp = ui.add_enabled(
@@ -1329,8 +1547,7 @@ impl App {
                 ui.add_space(8.0);
 
                 // 保存形式（v2）
-                ui.group(|ui| {
-                    ui.set_width(ui.available_width());
+                card(ui, |ui| {
                     group_heading(ui, &tr.t("format.title"));
                     let before = self.settings.formats.clone();
                     egui::Grid::new("settings_format")
@@ -1426,8 +1643,7 @@ impl App {
             .id_salt("account")
             .auto_shrink([false, false])
             .show(ui, |ui| {
-                ui.group(|ui| {
-                ui.set_width(ui.available_width());
+                card(ui, |ui| {
                     group_heading(ui, &tr.t("account.title"));
                     egui::Grid::new("account_info")
                         .num_columns(2)
@@ -1459,8 +1675,7 @@ impl App {
                 });
                 ui.add_space(8.0);
 
-                ui.group(|ui| {
-                ui.set_width(ui.available_width());
+                card(ui, |ui| {
                     group_heading(ui, &tr.t("cookie.title"));
                     support_text(ui, &tr.t("cookie.description"));
                     ui.add_space(4.0);
@@ -1518,8 +1733,7 @@ impl App {
                 });
                 ui.add_space(8.0);
 
-                ui.group(|ui| {
-                ui.set_width(ui.available_width());
+                card(ui, |ui| {
                     group_heading(ui, &tr.t("account.howto_title"));
                     ui.label(tr.t("account.howto"));
                 });
@@ -1537,14 +1751,29 @@ fn primary_button(label: &str) -> egui::Button<'_> {
     .fill(egui::Color32::from_rgb(200, 30, 30))
 }
 
+/// アクションバーの開始ボタン（大きく、押し間違えにくいサイズ）。
+fn primary_button_big(label: &str) -> egui::Button<'_> {
+    egui::Button::new(
+        egui::RichText::new(label)
+            .color(egui::Color32::WHITE)
+            .strong()
+            .size(16.0),
+    )
+    .fill(egui::Color32::from_rgb(200, 30, 30))
+    .corner_radius(egui::CornerRadius::same(8))
+    .min_size(egui::vec2(260.0, 44.0))
+}
+
 impl App {
     fn thumb_grid(&mut self, ui: &mut egui::Ui, tr: &Translations) {
         if self.thumb_files.is_empty() {
             ui.label(tr.t("thumbs.empty"));
             return;
         }
-        let cell = 168.0f32;
-        let cols = ((ui.available_width() / cell).floor() as usize).max(1);
+        // カード1枚分の幅・高さ（画像エリア＋ファイル名＋投稿日/枚数）
+        let cell_w = 176.0f32;
+        let cell_h = 216.0f32;
+        let cols = ((ui.available_width() / cell_w).floor() as usize).max(1);
         let rows = self.thumb_files.len().div_ceil(cols);
         let ctx = ui.ctx().clone();
         let mut load_budget = 6usize;
@@ -1554,7 +1783,7 @@ impl App {
         egui::ScrollArea::vertical()
             .id_salt("thumbs")
             .auto_shrink([false, false])
-            .show_rows(ui, cell + 22.0, rows, |ui, row_range| {
+            .show_rows(ui, cell_h, rows, |ui, row_range| {
                 for row in row_range {
                     ui.horizontal(|ui| {
                         for col in 0..cols {
@@ -1562,67 +1791,115 @@ impl App {
                             let Some(path) = self.thumb_files.get(idx).cloned() else {
                                 break;
                             };
-                            ui.vertical(|ui| {
-                                ui.set_width(cell - 8.0);
-                                let tex = if !is_displayable(&path) {
-                                    None
-                                } else if self.thumb_textures.contains_key(&path) || load_budget > 0
-                                {
-                                    if !self.thumb_textures.contains_key(&path) {
-                                        load_budget -= 1;
-                                    }
-                                    self.load_thumb(&ctx, &path)
-                                } else {
-                                    need_repaint = true;
-                                    None
-                                };
-                                match tex {
-                                    Some(tex) => {
-                                        let size = tex.size_vec2();
-                                        let scale = ((cell - 16.0) / size.x)
-                                            .min((cell - 16.0) / size.y)
-                                            .min(1.0);
-                                        if ui
-                                            .add(
-                                                egui::ImageButton::new((tex.id(), size * scale))
-                                                    .frame(false),
-                                            )
-                                            .clicked()
+                            let sibling_count = path
+                                .parent()
+                                .and_then(|p| self.thumb_counts.get(p).copied())
+                                .unwrap_or(1);
+                            let visuals = ui.visuals().clone();
+                            egui::Frame::new()
+                                .fill(visuals.window_fill)
+                                .stroke(egui::Stroke::new(
+                                    1.0_f32,
+                                    visuals.widgets.noninteractive.bg_stroke.color,
+                                ))
+                                .corner_radius(egui::CornerRadius::same(10))
+                                .inner_margin(egui::Margin::same(8))
+                                .show(ui, |ui| {
+                                    // 親が横並び行のため、カード内は縦レイアウトで包む
+                                    ui.vertical(|ui| {
+                                        ui.set_width(cell_w - 24.0);
+                                        ui.set_height(cell_h - 24.0);
+                                        let tex = if !is_displayable(&path) {
+                                            None
+                                        } else if self.thumb_textures.contains_key(&path)
+                                            || load_budget > 0
                                         {
-                                            clicked = Some(path.clone());
-                                        }
-                                    }
-                                    None => {
-                                        // jxl/mp4/mov/webm等は形式ラベルのプレースホルダ。
-                                        // クリックでフォルダを開く
-                                        let ext = path
-                                            .extension()
-                                            .map(|e| e.to_string_lossy().to_ascii_uppercase())
-                                            .unwrap_or_else(|| "?".to_string());
-                                        if ui
-                                            .add_sized(
-                                                [cell - 16.0, cell - 16.0],
-                                                egui::Button::new(
-                                                    egui::RichText::new(format!(
-                                                        "{ext}\n{}",
-                                                        tr.t("thumbs.no_preview")
-                                                    ))
-                                                    .size(16.0),
-                                                ),
+                                            if !self.thumb_textures.contains_key(&path) {
+                                                load_budget -= 1;
+                                            }
+                                            self.load_thumb(&ctx, &path)
+                                        } else {
+                                            need_repaint = true;
+                                            None
+                                        };
+                                        // 画像エリアは固定高さで中央寄せし、カードの高さを揃える
+                                        ui.allocate_ui_with_layout(
+                                            egui::vec2(cell_w - 24.0, 140.0),
+                                            egui::Layout::top_down(egui::Align::Center),
+                                            |ui| match tex {
+                                                Some(tex) => {
+                                                    let size = tex.size_vec2();
+                                                    let scale = ((cell_w - 32.0) / size.x)
+                                                        .min(140.0 / size.y)
+                                                        .min(1.0);
+                                                    if ui
+                                                        .add(
+                                                            egui::ImageButton::new((
+                                                                tex.id(),
+                                                                size * scale,
+                                                            ))
+                                                            .frame(false),
+                                                        )
+                                                        .on_hover_text(
+                                                            path.to_string_lossy().to_string(),
+                                                        )
+                                                        .clicked()
+                                                    {
+                                                        clicked = Some(path.clone());
+                                                    }
+                                                }
+                                                None => {
+                                                    // jxl/mp4/mov/webm等は形式ラベルのプレースホルダ。
+                                                    // クリックでフォルダを開く
+                                                    let ext = path
+                                                        .extension()
+                                                        .map(|e| {
+                                                            e.to_string_lossy().to_ascii_uppercase()
+                                                        })
+                                                        .unwrap_or_else(|| "?".to_string());
+                                                    if ui
+                                                        .add_sized(
+                                                            [cell_w - 32.0, 140.0],
+                                                            egui::Button::new(
+                                                                egui::RichText::new(format!(
+                                                                    "{ext}\n{}",
+                                                                    tr.t("thumbs.no_preview")
+                                                                ))
+                                                                .size(16.0),
+                                                            ),
+                                                        )
+                                                        .on_hover_text(
+                                                            path.to_string_lossy().to_string(),
+                                                        )
+                                                        .clicked()
+                                                    {
+                                                        open_in_folder(&path);
+                                                    }
+                                                }
+                                            },
+                                        );
+                                        let name = path
+                                            .file_name()
+                                            .unwrap_or_default()
+                                            .to_string_lossy()
+                                            .to_string();
+                                        ui.add(
+                                            egui::Label::new(
+                                                egui::RichText::new(&name).small().monospace(),
                                             )
-                                            .clicked()
-                                        {
-                                            open_in_folder(&path);
-                                        }
-                                    }
-                                }
-                                let name = path
-                                    .file_name()
-                                    .unwrap_or_default()
-                                    .to_string_lossy()
-                                    .to_string();
-                                ui.label(egui::RichText::new(name).small().monospace());
-                            });
+                                            .truncate(),
+                                        )
+                                        .on_hover_text(&name);
+                                        ui.label(
+                                            egui::RichText::new(thumb_meta_label(
+                                                &path,
+                                                sibling_count,
+                                            ))
+                                            .small()
+                                            .color(ui.visuals().weak_text_color()),
+                                        );
+                                    });
+                                });
                         }
                     });
                 }
@@ -1635,5 +1912,32 @@ impl App {
                 self.preview = Some((path, tex));
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn thumb_meta_post_folder() {
+        // 投稿フォルダ内: フォルダ名の日付＋同フォルダ枚数
+        let path = Path::new("chan [UCx]/2026-12-01_postid/02_imgid.jpg");
+        assert_eq!(thumb_meta_label(path, 3), "2026-12-01 ×3");
+    }
+
+    #[test]
+    fn thumb_meta_single_in_channel_folder() {
+        // チャンネル直下の1枚投稿: ファイル名の日付＋1枚
+        let path = Path::new("chan [UCx]/2026-12-02_postid_01_imgid.png");
+        assert_eq!(thumb_meta_label(path, 40), "2026-12-02 ×1");
+    }
+
+    #[test]
+    fn thumb_meta_fallback() {
+        let path = Path::new("misc/photo.jpg");
+        assert_eq!(thumb_meta_label(path, 5), "misc ×5");
+        assert_eq!(date_prefix("2026-1-01_x"), None);
+        assert_eq!(date_prefix("2026-12-01_x"), Some("2026-12-01"));
     }
 }

@@ -57,7 +57,7 @@
   "button.copy_path": "Copiază calea",
   "thumbs.empty": "Încă nicio imagine în folderul de ieșire. Apasă \"Reîncarcă\" după descărcare.",
   "thumbs.no_preview": "(fără previzualizare)",
-  "cli.usage": "YouTube Community Downloader v1.1.0\nDescarcă în lot imaginile postărilor din comunitatea YouTube, organizate pe canale.\n\nUtilizare:\n  youtube-community-downloader            Pornește GUI\n  youtube-community-downloader-cli [options] <channel...>\n\nOpțiuni:\n  -o, --output <folder>     Folder de ieșire (implicit: ./downloads)\n      --max-posts <count>   Limită de postări per canal (0 = nelimitat, implicit)\n      --all                 Procesează toate canalele înregistrate activate\n      --resume              Reia sarcina neterminată (formate de la pornirea sarcinii)\n      --image-format <fmt>  Format imagine statică: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Format animație: original/gif/mp4/mov/webm\n      --quality <1-100>     Calitate pentru JPG/WebP/JXL/video (implicit: setarea sau 92)\n      --ffmpeg <path>       Calea către ffmpeg (pentru JXL/video; implicit: detectare automată)\n                            Format/calitate/ffmpeg moștenesc setările GUI dacă sunt omise\n      --lang <language>     Limbă de afișare: system/ja_jp/en_us/zh_cn/... (implicit: setarea GUI sau system)\n  -h, --help                Afișează acest ajutor\n\nCanale (mai multe permise):\n  @handle / UC... (ID canal) / https://www.youtube.com/@handle etc.\n\nMediu:\n  YTCD_COOKIE   Șir opțional al antetului Cookie (postări doar pentru membri etc.; nu este necesar pentru postări publice)\n",
+  "cli.usage": "YouTube Community Downloader v1.2.0\nDescarcă în lot imaginile postărilor din comunitatea YouTube, organizate pe canale.\n\nUtilizare:\n  youtube-community-downloader            Pornește GUI\n  youtube-community-downloader-cli [options] <channel...>\n\nOpțiuni:\n  -o, --output <folder>     Folder de ieșire (implicit: ./downloads)\n      --max-posts <count>   Limită de postări per canal (0 = nelimitat, implicit)\n      --all                 Procesează toate canalele înregistrate activate\n      --resume              Reia sarcina neterminată (formate de la pornirea sarcinii)\n      --image-format <fmt>  Format imagine statică: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Format animație: original/gif/mp4/mov/webm\n      --quality <1-100>     Calitate pentru JPG/WebP/JXL/video (implicit: setarea sau 92)\n      --ffmpeg <path>       Calea către ffmpeg (pentru JXL/video; implicit: detectare automată)\n                            Format/calitate/ffmpeg moștenesc setările GUI dacă sunt omise\n      --lang <language>     Limbă de afișare: system/ja_jp/en_us/zh_cn/... (implicit: setarea GUI sau system)\n  -h, --help                Afișează acest ajutor\n\nCanale (mai multe permise):\n  @handle / UC... (ID canal) / https://www.youtube.com/@handle etc.\n\nMediu:\n  YTCD_COOKIE   Șir opțional al antetului Cookie (postări doar pentru membri etc.; nu este necesar pentru postări publice)\n",
   "cli.err.output": "--output necesită un folder",
   "cli.err.max_posts": "--max-posts necesită un număr",
   "cli.err.image_format": "--image-format trebuie să fie unul dintre original/jpg/png/jxl/webp",
@@ -91,5 +91,10 @@
   "account.howto": "1. Autentifică-te pe YouTube în browser.\n2. Deschide instrumentele pentru dezvoltatori (F12), fila Rețea (Network) și selectează o solicitare către youtube.com.\n3. Copiază valoarea antetului de solicitare Cookie: și lipește-o aici.\nNu introduce niciodată parola în această aplicație. Cookie-ul este folosit doar în memorie și nu este salvat niciodată.",
   "social.github": "GitHub",
   "social.huggingface": "Hugging Face",
-  "social.kofi_support": "Susține pe Ko-fi"
+  "social.kofi_support": "Susține pe Ko-fi",
+  "tab.channels": "Canale",
+  "main.input_title": "Introducere canal",
+  "main.output_title": "Destinație și format",
+  "button.open_settings": "Schimbă în Settings",
+  "settings.display_title": "Afișare"
 }

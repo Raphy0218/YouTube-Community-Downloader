@@ -29,7 +29,7 @@
   "cli.err.quality": "--quality harus berupa angka dari 1 hingga 100",
   "cli.err.unknown_option": "Opsi tidak dikenal: {option}",
   "cli.no_unfinished": "Tidak ada tugas yang belum selesai",
-  "cli.usage": "YouTube Community Downloader v1.1.0\nUnduh gambar postingan komunitas YouTube secara massal, diurutkan berdasarkan saluran.\n\nPenggunaan:\n  youtube-community-downloader            Mulai GUI\n  youtube-community-downloader-cli [options] <channel...>\n\nOpsi:\n  -o, --output <folder>     Folder keluaran (default: ./downloads)\n      --max-posts <count>   Batas postingan per saluran (0 = tak terbatas, default)\n      --all                 Proses semua saluran terdaftar yang diaktifkan\n      --resume              Lanjutkan tugas yang belum selesai (format dari awal tugas)\n      --image-format <fmt>  Format gambar diam: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Format animasi: original/gif/mp4/mov/webm\n      --quality <1-100>     Kualitas untuk JPG/WebP/JXL/video (default: pengaturan atau 92)\n      --ffmpeg <path>       Jalur ffmpeg (untuk JXL/video; default: deteksi otomatis)\n                            Format/kualitas/ffmpeg mewarisi pengaturan GUI jika dihilangkan\n      --lang <language>     Bahasa tampilan: system/ja_jp/en_us/zh_cn/... (default: pengaturan GUI atau sistem)\n  -h, --help                Tampilkan bantuan ini\n\nSaluran (boleh beberapa):\n  @handle / UC... (ID saluran) / https://www.youtube.com/@handle dll.\n\nLingkungan:\n  YTCD_COOKIE   String header Cookie opsional (postingan khusus anggota dll.; tidak diperlukan untuk postingan publik)\n",
+  "cli.usage": "YouTube Community Downloader v1.2.0\nUnduh gambar postingan komunitas YouTube secara massal, diurutkan berdasarkan saluran.\n\nPenggunaan:\n  youtube-community-downloader            Mulai GUI\n  youtube-community-downloader-cli [options] <channel...>\n\nOpsi:\n  -o, --output <folder>     Folder keluaran (default: ./downloads)\n      --max-posts <count>   Batas postingan per saluran (0 = tak terbatas, default)\n      --all                 Proses semua saluran terdaftar yang diaktifkan\n      --resume              Lanjutkan tugas yang belum selesai (format dari awal tugas)\n      --image-format <fmt>  Format gambar diam: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Format animasi: original/gif/mp4/mov/webm\n      --quality <1-100>     Kualitas untuk JPG/WebP/JXL/video (default: pengaturan atau 92)\n      --ffmpeg <path>       Jalur ffmpeg (untuk JXL/video; default: deteksi otomatis)\n                            Format/kualitas/ffmpeg mewarisi pengaturan GUI jika dihilangkan\n      --lang <language>     Bahasa tampilan: system/ja_jp/en_us/zh_cn/... (default: pengaturan GUI atau sistem)\n  -h, --help                Tampilkan bantuan ini\n\nSaluran (boleh beberapa):\n  @handle / UC... (ID saluran) / https://www.youtube.com/@handle dll.\n\nLingkungan:\n  YTCD_COOKIE   String header Cookie opsional (postingan khusus anggota dll.; tidak diperlukan untuk postingan publik)\n",
   "cookie.description": "Biasanya tidak diperlukan. Hanya jika diperlukan, tempel string header Cookie dari browser yang masuk ke YouTube. String ini hanya digunakan di memori dan tidak pernah disimpan.",
   "cookie.show": "Tampilkan",
   "cookie.title": "Cookie login (opsional, untuk postingan khusus anggota dll.)",
@@ -91,5 +91,10 @@
   "account.howto": "1. Masuk ke YouTube di browser Anda.\n2. Buka alat pengembang (F12), tab Jaringan, lalu pilih permintaan ke youtube.com.\n3. Salin nilai header permintaan Cookie: dan tempel di sini.\nJangan pernah memasukkan kata sandi Anda di aplikasi ini. Cookie hanya digunakan di memori dan tidak pernah disimpan.",
   "social.github": "GitHub",
   "social.huggingface": "Hugging Face",
-  "social.kofi_support": "Dukung di Ko-fi"
+  "social.kofi_support": "Dukung di Ko-fi",
+  "tab.channels": "Saluran",
+  "main.input_title": "Input saluran",
+  "main.output_title": "Tujuan & format",
+  "button.open_settings": "Ubah di Settings",
+  "settings.display_title": "Tampilan"
 }

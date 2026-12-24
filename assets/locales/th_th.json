@@ -57,7 +57,7 @@
   "button.copy_path": "คัดลอกพาธ",
   "thumbs.empty": "ยังไม่มีรูปภาพในโฟลเดอร์ผลลัพธ์ กด \"โหลดใหม่\" หลังดาวน์โหลด",
   "thumbs.no_preview": "(ไม่มีตัวอย่าง)",
-  "cli.usage": "YouTube Community Downloader v1.1.0\nดาวน์โหลดรูปภาพโพสต์ชุมชน YouTube แบบเป็นชุด จัดเรียงตามช่อง\n\nการใช้งาน:\n  youtube-community-downloader            เริ่ม GUI\n  youtube-community-downloader-cli [options] <channel...>\n\nตัวเลือก:\n  -o, --output <folder>     โฟลเดอร์ผลลัพธ์ (ค่าเริ่มต้น: ./downloads)\n      --max-posts <count>   ขีดจำกัดโพสต์ต่อช่อง (0 = ไม่จำกัด ค่าเริ่มต้น)\n      --all                 ประมวลผลช่องที่ลงทะเบียนและเปิดใช้งานทั้งหมด\n      --resume              ดำเนินการงานที่ยังไม่เสร็จต่อ (รูปแบบตั้งแต่เริ่มงาน)\n      --image-format <fmt>  รูปแบบภาพนิ่ง: original/jpg/png/jxl/webp\n      --anim-format <fmt>   รูปแบบภาพเคลื่อนไหว: original/gif/mp4/mov/webm\n      --quality <1-100>     คุณภาพสำหรับ JPG/WebP/JXL/วิดีโอ (ค่าเริ่มต้น: การตั้งค่าหรือ 92)\n      --ffmpeg <path>       พาธของ ffmpeg (สำหรับ JXL/วิดีโอ ค่าเริ่มต้น: ตรวจหาอัตโนมัติ)\n                            หากละไว้ รูปแบบ/คุณภาพ/ffmpeg จะใช้การตั้งค่า GUI\n      --lang <language>     ภาษาที่แสดง: system/ja_jp/en_us/zh_cn/... (ค่าเริ่มต้น: การตั้งค่า GUI หรือ system)\n  -h, --help                แสดงความช่วยเหลือนี้\n\nช่อง (ระบุได้หลายช่อง):\n  @handle / UC... (channel ID) / https://www.youtube.com/@handle etc.\n\nสภาพแวดล้อม:\n  YTCD_COOKIE   สตริงส่วนหัว Cookie ไม่บังคับ (โพสต์เฉพาะสมาชิก ฯลฯ ไม่จำเป็นสำหรับโพสต์สาธารณะ)\n",
+  "cli.usage": "YouTube Community Downloader v1.2.0\nดาวน์โหลดรูปภาพโพสต์ชุมชน YouTube แบบเป็นชุด จัดเรียงตามช่อง\n\nการใช้งาน:\n  youtube-community-downloader            เริ่ม GUI\n  youtube-community-downloader-cli [options] <channel...>\n\nตัวเลือก:\n  -o, --output <folder>     โฟลเดอร์ผลลัพธ์ (ค่าเริ่มต้น: ./downloads)\n      --max-posts <count>   ขีดจำกัดโพสต์ต่อช่อง (0 = ไม่จำกัด ค่าเริ่มต้น)\n      --all                 ประมวลผลช่องที่ลงทะเบียนและเปิดใช้งานทั้งหมด\n      --resume              ดำเนินการงานที่ยังไม่เสร็จต่อ (รูปแบบตั้งแต่เริ่มงาน)\n      --image-format <fmt>  รูปแบบภาพนิ่ง: original/jpg/png/jxl/webp\n      --anim-format <fmt>   รูปแบบภาพเคลื่อนไหว: original/gif/mp4/mov/webm\n      --quality <1-100>     คุณภาพสำหรับ JPG/WebP/JXL/วิดีโอ (ค่าเริ่มต้น: การตั้งค่าหรือ 92)\n      --ffmpeg <path>       พาธของ ffmpeg (สำหรับ JXL/วิดีโอ ค่าเริ่มต้น: ตรวจหาอัตโนมัติ)\n                            หากละไว้ รูปแบบ/คุณภาพ/ffmpeg จะใช้การตั้งค่า GUI\n      --lang <language>     ภาษาที่แสดง: system/ja_jp/en_us/zh_cn/... (ค่าเริ่มต้น: การตั้งค่า GUI หรือ system)\n  -h, --help                แสดงความช่วยเหลือนี้\n\nช่อง (ระบุได้หลายช่อง):\n  @handle / UC... (channel ID) / https://www.youtube.com/@handle etc.\n\nสภาพแวดล้อม:\n  YTCD_COOKIE   สตริงส่วนหัว Cookie ไม่บังคับ (โพสต์เฉพาะสมาชิก ฯลฯ ไม่จำเป็นสำหรับโพสต์สาธารณะ)\n",
   "cli.err.output": "--output ต้องระบุโฟลเดอร์",
   "cli.err.max_posts": "--max-posts ต้องระบุตัวเลข",
   "cli.err.image_format": "--image-format ต้องเป็นหนึ่งใน original/jpg/png/jxl/webp",
@@ -91,5 +91,10 @@
   "account.howto": "1. เข้าสู่ระบบ YouTube ในเบราว์เซอร์ของคุณ\n2. เปิดเครื่องมือสำหรับนักพัฒนา (F12) แท็บ Network แล้วเลือกคำขอไปยัง youtube.com\n3. คัดลอกค่าของส่วนหัวคำขอ Cookie: แล้ววางที่นี่\nอย่าป้อนรหัสผ่านของคุณในแอปนี้เด็ดขาด คุกกี้จะถูกใช้ในหน่วยความจำเท่านั้นและจะไม่ถูกบันทึกเลย",
   "social.github": "GitHub",
   "social.huggingface": "Hugging Face",
-  "social.kofi_support": "สนับสนุนบน Ko-fi"
+  "social.kofi_support": "สนับสนุนบน Ko-fi",
+  "tab.channels": "ช่อง",
+  "main.input_title": "ป้อนช่อง",
+  "main.output_title": "ปลายทางและรูปแบบ",
+  "button.open_settings": "เปลี่ยนใน Settings",
+  "settings.display_title": "การแสดงผล"
 }

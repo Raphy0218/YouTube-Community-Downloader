@@ -57,7 +57,7 @@
   "button.copy_path": "Kopiér sti",
   "thumbs.empty": "Ingen billeder i outputmappen endnu. Tryk på \"Genindlæs\" efter download.",
   "thumbs.no_preview": "(ingen forhåndsvisning)",
-  "cli.usage": "YouTube Community Downloader v1.1.0\nDownload billeder fra YouTube-fællesskabsopslag i batches, organiseret efter kanal.\n\nBrug:\n  youtube-community-downloader            Start GUI'en\n  youtube-community-downloader-cli [options] <channel...>\n\nValgmuligheder:\n  -o, --output <folder>     Outputmappe (standard: ./downloads)\n      --max-posts <count>   Opslagsgrænse pr. kanal (0 = ubegrænset, standard)\n      --all                 Behandl alle aktiverede registrerede kanaler\n      --resume              Genoptag det ufærdige job (formater fra jobstart)\n      --image-format <fmt>  Stillbilledformat: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Animationsformat: original/gif/mp4/mov/webm\n      --quality <1-100>     Kvalitet for JPG/WebP/JXL/video (standard: indstilling eller 92)\n      --ffmpeg <path>       Sti til ffmpeg (til JXL/video; standard: automatisk registrering)\n                            Format/kvalitet/ffmpeg arver GUI-indstillinger, hvis udeladt\n      --lang <language>     Visningssprog: system/ja_jp/en_us/zh_cn/... (standard: GUI-indstilling eller system)\n  -h, --help                Vis denne hjælp\n\nKanaler (flere tilladt):\n  @handle / UC... (kanal-id) / https://www.youtube.com/@handle osv.\n\nMiljø:\n  YTCD_COOKIE   Valgfri Cookie-headerstreng (opslag kun for medlemmer m.m.; ikke nødvendigt for offentlige opslag)\n",
+  "cli.usage": "YouTube Community Downloader v1.2.0\nDownload billeder fra YouTube-fællesskabsopslag i batches, organiseret efter kanal.\n\nBrug:\n  youtube-community-downloader            Start GUI'en\n  youtube-community-downloader-cli [options] <channel...>\n\nValgmuligheder:\n  -o, --output <folder>     Outputmappe (standard: ./downloads)\n      --max-posts <count>   Opslagsgrænse pr. kanal (0 = ubegrænset, standard)\n      --all                 Behandl alle aktiverede registrerede kanaler\n      --resume              Genoptag det ufærdige job (formater fra jobstart)\n      --image-format <fmt>  Stillbilledformat: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Animationsformat: original/gif/mp4/mov/webm\n      --quality <1-100>     Kvalitet for JPG/WebP/JXL/video (standard: indstilling eller 92)\n      --ffmpeg <path>       Sti til ffmpeg (til JXL/video; standard: automatisk registrering)\n                            Format/kvalitet/ffmpeg arver GUI-indstillinger, hvis udeladt\n      --lang <language>     Visningssprog: system/ja_jp/en_us/zh_cn/... (standard: GUI-indstilling eller system)\n  -h, --help                Vis denne hjælp\n\nKanaler (flere tilladt):\n  @handle / UC... (kanal-id) / https://www.youtube.com/@handle osv.\n\nMiljø:\n  YTCD_COOKIE   Valgfri Cookie-headerstreng (opslag kun for medlemmer m.m.; ikke nødvendigt for offentlige opslag)\n",
   "cli.err.output": "--output kræver en mappe",
   "cli.err.max_posts": "--max-posts kræver et tal",
   "cli.err.image_format": "--image-format skal være en af original/jpg/png/jxl/webp",
@@ -91,5 +91,10 @@
   "account.howto": "1. Log ind på YouTube i din browser.\n2. Åbn udviklerværktøjerne (F12), fanen Netværk (Network), og vælg en anmodning til youtube.com.\n3. Kopiér værdien af anmodningsheaderen Cookie: og indsæt den her.\nIndtast aldrig din adgangskode i denne app. Cookien bruges kun i hukommelsen og gemmes aldrig.",
   "social.github": "GitHub",
   "social.huggingface": "Hugging Face",
-  "social.kofi_support": "Støt på Ko-fi"
+  "social.kofi_support": "Støt på Ko-fi",
+  "tab.channels": "Kanaler",
+  "main.input_title": "Kanalindtastning",
+  "main.output_title": "Destination og format",
+  "button.open_settings": "Skift i Settings",
+  "settings.display_title": "Visning"
 }

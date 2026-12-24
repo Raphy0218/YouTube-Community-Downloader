@@ -57,7 +57,7 @@
   "button.copy_path": "パスをコピー",
   "thumbs.empty": "保存先フォルダに画像がまだありません。ダウンロード後に「再読み込み」を押してください。",
   "thumbs.no_preview": "（プレビュー不可）",
-  "cli.usage": "YouTube Community Downloader v1.1.0\nYouTubeコミュニティ投稿の画像をチャンネルごとに一括ダウンロードします。\n\n使い方:\n  youtube-community-downloader            GUIを起動\n  youtube-community-downloader-cli [オプション] <チャンネル...>\n\nオプション:\n  -o, --output <フォルダ>   保存先（既定: ./downloads）\n      --max-posts <件数>    1チャンネルあたりの投稿上限（0=無制限、既定）\n      --all                 登録済みチャンネル（有効なもの）を全件処理\n      --resume              未完了ジョブを続きから再開（形式はジョブ開始時の設定）\n      --image-format <形式> 静止画の保存形式: original/jpg/png/jxl/webp\n      --anim-format <形式>  アニメーションの保存形式: original/gif/mp4/mov/webm\n      --quality <1-100>     JPG/WebP/JXL/動画の品質（既定: 設定値 or 92）\n      --ffmpeg <パス>       ffmpegのパス（JXL/動画変換用。既定: 自動検出）\n                            形式・品質・ffmpegは未指定ならGUI設定を引き継ぎます\n      --lang <言語>         表示言語: system/ja_jp/en_us/zh_cn/ko_kr/...（48言語。既定: GUI設定 or system）\n  -h, --help                このヘルプ\n\nチャンネル指定（複数可）:\n  @handle / UC...（チャンネルID）/ https://www.youtube.com/@handle など\n\n環境変数:\n  YTCD_COOKIE   任意のCookieヘッダー文字列（会員限定投稿等。公開投稿は不要）\n",
+  "cli.usage": "YouTube Community Downloader v1.2.0\nYouTubeコミュニティ投稿の画像をチャンネルごとに一括ダウンロードします。\n\n使い方:\n  youtube-community-downloader            GUIを起動\n  youtube-community-downloader-cli [オプション] <チャンネル...>\n\nオプション:\n  -o, --output <フォルダ>   保存先（既定: ./downloads）\n      --max-posts <件数>    1チャンネルあたりの投稿上限（0=無制限、既定）\n      --all                 登録済みチャンネル（有効なもの）を全件処理\n      --resume              未完了ジョブを続きから再開（形式はジョブ開始時の設定）\n      --image-format <形式> 静止画の保存形式: original/jpg/png/jxl/webp\n      --anim-format <形式>  アニメーションの保存形式: original/gif/mp4/mov/webm\n      --quality <1-100>     JPG/WebP/JXL/動画の品質（既定: 設定値 or 92）\n      --ffmpeg <パス>       ffmpegのパス（JXL/動画変換用。既定: 自動検出）\n                            形式・品質・ffmpegは未指定ならGUI設定を引き継ぎます\n      --lang <言語>         表示言語: system/ja_jp/en_us/zh_cn/ko_kr/...（48言語。既定: GUI設定 or system）\n  -h, --help                このヘルプ\n\nチャンネル指定（複数可）:\n  @handle / UC...（チャンネルID）/ https://www.youtube.com/@handle など\n\n環境変数:\n  YTCD_COOKIE   任意のCookieヘッダー文字列（会員限定投稿等。公開投稿は不要）\n",
   "cli.err.output": "--output にはフォルダを指定してください",
   "cli.err.max_posts": "--max-posts には数値を指定してください",
   "cli.err.image_format": "--image-format は original/jpg/png/jxl/webp のいずれかです",
@@ -91,5 +91,10 @@
   "account.howto": "1. ブラウザでYouTubeにログインする\n2. 開発者ツール（F12）のネットワークタブで、youtube.com へのリクエストを選ぶ\n3. リクエストヘッダーの Cookie: の値をコピーしてここに貼り付ける\n※パスワードはこのアプリに入力しないでください。Cookieはメモリ内でのみ使用し、保存しません。",
   "social.github": "GitHub",
   "social.huggingface": "Hugging Face",
-  "social.kofi_support": "Ko-fiで支援"
+  "social.kofi_support": "Ko-fiで支援",
+  "tab.channels": "登録チャンネル",
+  "main.input_title": "チャンネル入力",
+  "main.output_title": "保存先と形式",
+  "button.open_settings": "Settingsで変更",
+  "settings.display_title": "表示"
 }

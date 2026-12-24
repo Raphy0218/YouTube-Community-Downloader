@@ -57,7 +57,7 @@
   "button.copy_path": "Αντιγραφή διαδρομής",
   "thumbs.empty": "Δεν υπάρχουν ακόμη εικόνες στον φάκελο εξόδου. Πάτησε \"Επαναφόρτωση\" μετά τη λήψη.",
   "thumbs.no_preview": "(χωρίς προεπισκόπηση)",
-  "cli.usage": "YouTube Community Downloader v1.1.0\nΜαζική λήψη εικόνων κοινοτικών αναρτήσεων YouTube, οργανωμένες ανά κανάλι.\n\nΧρήση:\n  youtube-community-downloader            Εκκίνηση GUI\n  youtube-community-downloader-cli [options] <channel...>\n\nΕπιλογές:\n  -o, --output <folder>     Φάκελος εξόδου (προεπιλογή: ./downloads)\n      --max-posts <count>   Όριο αναρτήσεων ανά κανάλι (0 = απεριόριστο, προεπιλογή)\n      --all                 Επεξεργασία όλων των ενεργοποιημένων καταχωρημένων καναλιών\n      --resume              Συνέχιση ημιτελούς εργασίας (μορφές από την έναρξη)\n      --image-format <fmt>  Μορφή στατικής εικόνας: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Μορφή κινούμενης εικόνας: original/gif/mp4/mov/webm\n      --quality <1-100>     Ποιότητα για JPG/WebP/JXL/βίντεο (προεπιλογή: ρύθμιση ή 92)\n      --ffmpeg <path>       Διαδρομή ffmpeg (για JXL/βίντεο; προεπιλογή: αυτόματη ανίχνευση)\n                            Μορφή/ποιότητα/ffmpeg κληρονομούν ρυθμίσεις GUI αν παραλειφθούν\n      --lang <language>     Γλώσσα εμφάνισης: system/ja_jp/en_us/zh_cn/... (προεπιλογή: ρύθμιση GUI ή system)\n  -h, --help                Εμφάνιση αυτής της βοήθειας\n\nΚανάλια (επιτρέπονται πολλά):\n  @handle / UC... (αναγνωριστικό καναλιού) / https://www.youtube.com/@handle κ.λπ.\n\nΠεριβάλλον:\n  YTCD_COOKIE   Προαιρετική συμβολοσειρά κεφαλίδας Cookie (αναρτήσεις μόνο για μέλη κ.λπ.; δεν χρειάζεται για δημόσιες)\n",
+  "cli.usage": "YouTube Community Downloader v1.2.0\nΜαζική λήψη εικόνων κοινοτικών αναρτήσεων YouTube, οργανωμένες ανά κανάλι.\n\nΧρήση:\n  youtube-community-downloader            Εκκίνηση GUI\n  youtube-community-downloader-cli [options] <channel...>\n\nΕπιλογές:\n  -o, --output <folder>     Φάκελος εξόδου (προεπιλογή: ./downloads)\n      --max-posts <count>   Όριο αναρτήσεων ανά κανάλι (0 = απεριόριστο, προεπιλογή)\n      --all                 Επεξεργασία όλων των ενεργοποιημένων καταχωρημένων καναλιών\n      --resume              Συνέχιση ημιτελούς εργασίας (μορφές από την έναρξη)\n      --image-format <fmt>  Μορφή στατικής εικόνας: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Μορφή κινούμενης εικόνας: original/gif/mp4/mov/webm\n      --quality <1-100>     Ποιότητα για JPG/WebP/JXL/βίντεο (προεπιλογή: ρύθμιση ή 92)\n      --ffmpeg <path>       Διαδρομή ffmpeg (για JXL/βίντεο; προεπιλογή: αυτόματη ανίχνευση)\n                            Μορφή/ποιότητα/ffmpeg κληρονομούν ρυθμίσεις GUI αν παραλειφθούν\n      --lang <language>     Γλώσσα εμφάνισης: system/ja_jp/en_us/zh_cn/... (προεπιλογή: ρύθμιση GUI ή system)\n  -h, --help                Εμφάνιση αυτής της βοήθειας\n\nΚανάλια (επιτρέπονται πολλά):\n  @handle / UC... (αναγνωριστικό καναλιού) / https://www.youtube.com/@handle κ.λπ.\n\nΠεριβάλλον:\n  YTCD_COOKIE   Προαιρετική συμβολοσειρά κεφαλίδας Cookie (αναρτήσεις μόνο για μέλη κ.λπ.; δεν χρειάζεται για δημόσιες)\n",
   "cli.err.output": "Το --output απαιτεί φάκελο",
   "cli.err.max_posts": "Το --max-posts απαιτεί αριθμό",
   "cli.err.image_format": "Το --image-format πρέπει να είναι ένα από original/jpg/png/jxl/webp",
@@ -91,5 +91,10 @@
   "account.howto": "1. Συνδέσου στο YouTube στο πρόγραμμα περιήγησής σου.\n2. Άνοιξε τα εργαλεία προγραμματιστή (F12), την καρτέλα Δίκτυο (Network) και επίλεξε ένα αίτημα προς το youtube.com.\n3. Αντίγραψε την τιμή της κεφαλίδας αιτήματος Cookie: και επικόλλησέ την εδώ.\nΜην εισάγεις ποτέ τον κωδικό πρόσβασής σου σε αυτήν την εφαρμογή. Το cookie χρησιμοποιείται μόνο στη μνήμη και δεν αποθηκεύεται ποτέ.",
   "social.github": "GitHub",
   "social.huggingface": "Hugging Face",
-  "social.kofi_support": "Υποστήριξη στο Ko-fi"
+  "social.kofi_support": "Υποστήριξη στο Ko-fi",
+  "tab.channels": "Κανάλια",
+  "main.input_title": "Εισαγωγή καναλιού",
+  "main.output_title": "Προορισμός & μορφή",
+  "button.open_settings": "Αλλαγή στα Settings",
+  "settings.display_title": "Εμφάνιση"
 }

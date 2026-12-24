@@ -57,7 +57,7 @@
   "button.copy_path": "ಮಾರ್ಗವನ್ನು ನಕಲಿಸಿ",
   "thumbs.empty": "ಔಟ್‌ಪುಟ್ ಫೋಲ್ಡರ್‌ನಲ್ಲಿ ಇನ್ನೂ ಚಿತ್ರಗಳಿಲ್ಲ. ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ನಂತರ \"ಮರುಲೋಡ್ ಮಾಡಿ\" ಒತ್ತಿರಿ.",
   "thumbs.no_preview": "(ಪೂರ್ವವೀಕ್ಷಣೆ ಇಲ್ಲ)",
-  "cli.usage": "YouTube Community Downloader v1.1.0\nYouTube ಸಮುದಾಯ ಪೋಸ್ಟ್ ಚಿತ್ರಗಳನ್ನು ಚಾನಲ್ ಪ್ರಕಾರ ಜೋಡಿಸಿ ಒಟ್ಟಿಗೆ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ\n\nಬಳಕೆ:\n  youtube-community-downloader            GUI ಪ್ರಾರಂಭಿಸಿ\n  youtube-community-downloader-cli [options] <channel...>\n\nಆಯ್ಕೆಗಳು:\n  -o, --output <folder>     ಔಟ್‌ಪುಟ್ ಫೋಲ್ಡರ್ (ಡೀಫಾಲ್ಟ್: ./downloads)\n      --max-posts <count>   ಪ್ರತಿ ಚಾನಲ್‌ಗೆ ಪೋಸ್ಟ್ ಮಿತಿ (0 = ಮಿತಿಯಿಲ್ಲ, ಡೀಫಾಲ್ಟ್)\n      --all                 ಎಲ್ಲಾ ಸಕ್ರಿಯ ನೋಂದಾಯಿತ ಚಾನಲ್‌ಗಳನ್ನು ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಿ\n      --resume              ಅಪೂರ್ಣ ಕೆಲಸವನ್ನು ಮುಂದುವರಿಸಿ (ಕೆಲಸ ಪ್ರಾರಂಭವಾದಾಗಿನ ಸ್ವರೂಪಗಳು)\n      --image-format <fmt>  ಸ್ಥಿರ ಚಿತ್ರ ಸ್ವರೂಪ: original/jpg/png/jxl/webp\n      --anim-format <fmt>   ಅನಿಮೇಷನ್ ಸ್ವರೂಪ: original/gif/mp4/mov/webm\n      --quality <1-100>     JPG/WebP/JXL/ವೀಡಿಯೊಗೆ ಗುಣಮಟ್ಟ (ಡೀಫಾಲ್ಟ್: ಸೆಟ್ಟಿಂಗ್ ಅಥವಾ 92)\n      --ffmpeg <path>       ffmpeg ಮಾರ್ಗ (JXL/ವೀಡಿಯೊಗೆ; ಡೀಫಾಲ್ಟ್: ಸ್ವಯಂ ಪತ್ತೆ)\n                            ಬಿಟ್ಟರೆ ಸ್ವರೂಪ/ಗುಣಮಟ್ಟ/ffmpeg GUI ಸೆಟ್ಟಿಂಗ್‌ಗಳಿಂದ ಬರುತ್ತದೆ\n      --lang <language>     ಪ್ರದರ್ಶನ ಭಾಷೆ: system/ja_jp/en_us/zh_cn/... (ಡೀಫಾಲ್ಟ್: GUI ಸೆಟ್ಟಿಂಗ್ ಅಥವಾ system)\n  -h, --help                ಈ ಸಹಾಯವನ್ನು ತೋರಿಸಿ\n\nಚಾನಲ್‌ಗಳು (ಹಲವು ಸಾಧ್ಯ):\n  @handle / UC... (channel ID) / https://www.youtube.com/@handle etc.\n\nಪರಿಸರ:\n  YTCD_COOKIE   ಐಚ್ಛಿಕ Cookie ಹೆಡರ್ ಸ್ಟ್ರಿಂಗ್ (ಸದಸ್ಯರಿಗೆ ಮಾತ್ರ ಪೋಸ್ಟ್‌ಗಳು ಇತ್ಯಾದಿ; ಸಾರ್ವಜನಿಕ ಪೋಸ್ಟ್‌ಗಳಿಗೆ ಅಗತ್ಯವಿಲ್ಲ)\n",
+  "cli.usage": "YouTube Community Downloader v1.2.0\nYouTube ಸಮುದಾಯ ಪೋಸ್ಟ್ ಚಿತ್ರಗಳನ್ನು ಚಾನಲ್ ಪ್ರಕಾರ ಜೋಡಿಸಿ ಒಟ್ಟಿಗೆ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ\n\nಬಳಕೆ:\n  youtube-community-downloader            GUI ಪ್ರಾರಂಭಿಸಿ\n  youtube-community-downloader-cli [options] <channel...>\n\nಆಯ್ಕೆಗಳು:\n  -o, --output <folder>     ಔಟ್‌ಪುಟ್ ಫೋಲ್ಡರ್ (ಡೀಫಾಲ್ಟ್: ./downloads)\n      --max-posts <count>   ಪ್ರತಿ ಚಾನಲ್‌ಗೆ ಪೋಸ್ಟ್ ಮಿತಿ (0 = ಮಿತಿಯಿಲ್ಲ, ಡೀಫಾಲ್ಟ್)\n      --all                 ಎಲ್ಲಾ ಸಕ್ರಿಯ ನೋಂದಾಯಿತ ಚಾನಲ್‌ಗಳನ್ನು ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಿ\n      --resume              ಅಪೂರ್ಣ ಕೆಲಸವನ್ನು ಮುಂದುವರಿಸಿ (ಕೆಲಸ ಪ್ರಾರಂಭವಾದಾಗಿನ ಸ್ವರೂಪಗಳು)\n      --image-format <fmt>  ಸ್ಥಿರ ಚಿತ್ರ ಸ್ವರೂಪ: original/jpg/png/jxl/webp\n      --anim-format <fmt>   ಅನಿಮೇಷನ್ ಸ್ವರೂಪ: original/gif/mp4/mov/webm\n      --quality <1-100>     JPG/WebP/JXL/ವೀಡಿಯೊಗೆ ಗುಣಮಟ್ಟ (ಡೀಫಾಲ್ಟ್: ಸೆಟ್ಟಿಂಗ್ ಅಥವಾ 92)\n      --ffmpeg <path>       ffmpeg ಮಾರ್ಗ (JXL/ವೀಡಿಯೊಗೆ; ಡೀಫಾಲ್ಟ್: ಸ್ವಯಂ ಪತ್ತೆ)\n                            ಬಿಟ್ಟರೆ ಸ್ವರೂಪ/ಗುಣಮಟ್ಟ/ffmpeg GUI ಸೆಟ್ಟಿಂಗ್‌ಗಳಿಂದ ಬರುತ್ತದೆ\n      --lang <language>     ಪ್ರದರ್ಶನ ಭಾಷೆ: system/ja_jp/en_us/zh_cn/... (ಡೀಫಾಲ್ಟ್: GUI ಸೆಟ್ಟಿಂಗ್ ಅಥವಾ system)\n  -h, --help                ಈ ಸಹಾಯವನ್ನು ತೋರಿಸಿ\n\nಚಾನಲ್‌ಗಳು (ಹಲವು ಸಾಧ್ಯ):\n  @handle / UC... (channel ID) / https://www.youtube.com/@handle etc.\n\nಪರಿಸರ:\n  YTCD_COOKIE   ಐಚ್ಛಿಕ Cookie ಹೆಡರ್ ಸ್ಟ್ರಿಂಗ್ (ಸದಸ್ಯರಿಗೆ ಮಾತ್ರ ಪೋಸ್ಟ್‌ಗಳು ಇತ್ಯಾದಿ; ಸಾರ್ವಜನಿಕ ಪೋಸ್ಟ್‌ಗಳಿಗೆ ಅಗತ್ಯವಿಲ್ಲ)\n",
   "cli.err.output": "--output ಗೆ ಫೋಲ್ಡರ್ ಅಗತ್ಯವಿದೆ",
   "cli.err.max_posts": "--max-posts ಗೆ ಸಂಖ್ಯೆ ಅಗತ್ಯವಿದೆ",
   "cli.err.image_format": "--image-format original/jpg/png/jxl/webp ಗಳಲ್ಲಿ ಒಂದಾಗಿರಬೇಕು",
@@ -91,5 +91,10 @@
   "account.howto": "1. ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲಿ YouTube ಗೆ ಲಾಗಿನ್ ಮಾಡಿ.\n2. ಡೆವಲಪರ್ ಪರಿಕರಗಳನ್ನು (F12) ತೆರೆಯಿರಿ, Network ಟ್ಯಾಬ್‌ಗೆ ಹೋಗಿ youtube.com ಗೆ ಇರುವ ವಿನಂತಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.\n3. Cookie: ವಿನಂತಿ ಹೆಡರ್‌ನ ಮೌಲ್ಯವನ್ನು ನಕಲಿಸಿ ಇಲ್ಲಿ ಅಂಟಿಸಿ.\nಈ ಆ್ಯಪ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ಅನ್ನು ಎಂದಿಗೂ ನಮೂದಿಸಬೇಡಿ. Cookie ಅನ್ನು ಮೆಮೊರಿಯಲ್ಲಿ ಮಾತ್ರ ಬಳಸಲಾಗುತ್ತದೆ ಮತ್ತು ಎಂದಿಗೂ ಉಳಿಸಲಾಗುವುದಿಲ್ಲ.",
   "social.github": "GitHub",
   "social.huggingface": "Hugging Face",
-  "social.kofi_support": "Ko-fi ನಲ್ಲಿ ಬೆಂಬಲಿಸಿ"
+  "social.kofi_support": "Ko-fi ನಲ್ಲಿ ಬೆಂಬಲಿಸಿ",
+  "tab.channels": "ಚಾನೆಲ್‌ಗಳು",
+  "main.input_title": "ಚಾನೆಲ್ ಇನ್‌ಪುಟ್",
+  "main.output_title": "ಗಮ್ಯಸ್ಥಾನ ಮತ್ತು ಸ್ವರೂಪ",
+  "button.open_settings": "Settingsನಲ್ಲಿ ಬದಲಾಯಿಸಿ",
+  "settings.display_title": "ಪ್ರದರ್ಶನ"
 }
