@@ -57,7 +57,7 @@
   "button.copy_path": "Elérési út másolása",
   "thumbs.empty": "Még nincsenek képek a kimeneti mappában. Letöltés után nyomd meg az \"Újratöltés\" gombot.",
   "thumbs.no_preview": "(nincs előnézet)",
-  "cli.usage": "YouTube Community Downloader v1.2.0\nYouTube közösségi bejegyzések képeinek kötegelt letöltése, csatornánként rendezve.\n\nHasználat:\n  youtube-community-downloader            GUI indítása\n  youtube-community-downloader-cli [options] <channel...>\n\nBeállítások:\n  -o, --output <folder>     Kimeneti mappa (alapértelmezett: ./downloads)\n      --max-posts <count>   Bejegyzéskorlát csatornánként (0 = korlátlan, alapértelmezett)\n      --all                 Az összes engedélyezett regisztrált csatorna feldolgozása\n      --resume              Befejezetlen feladat folytatása (formátumok a feladat indításától)\n      --image-format <fmt>  Állókép-formátum: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Animációs formátum: original/gif/mp4/mov/webm\n      --quality <1-100>     Minőség JPG/WebP/JXL/videóhoz (alapértelmezett: beállítás vagy 92)\n      --ffmpeg <path>       ffmpeg elérési útja (JXL/videóhoz; alapértelmezett: automatikus észlelés)\n                            Formátum/minőség/ffmpeg kihagyva örökli a GUI-beállításokat\n      --lang <language>     Megjelenítési nyelv: system/ja_jp/en_us/zh_cn/... (alapértelmezett: GUI-beállítás vagy system)\n  -h, --help                Súgó megjelenítése\n\nCsatornák (több is megadható):\n  @handle / UC... (csatornaazonosító) / https://www.youtube.com/@handle stb.\n\nKörnyezet:\n  YTCD_COOKIE   Opcionális Cookie fejléc karakterlánc (csak tagoknak szóló bejegyzések stb.; nyilvánoshoz nem kell)\n",
+  "cli.usage": "YouTube Community Downloader v1.3.0\nYouTube közösségi bejegyzések képeinek kötegelt letöltése, csatornánként rendezve.\n\nHasználat:\n  youtube-community-downloader            GUI indítása\n  youtube-community-downloader-cli [options] <channel...>\n\nBeállítások:\n  -o, --output <folder>     Kimeneti mappa (alapértelmezett: ./downloads)\n      --max-posts <count>   Bejegyzéskorlát csatornánként (0 = korlátlan, alapértelmezett)\n      --parallel <1-64>     Párhuzamos letöltések 1-64 (alapértelmezett: beállítás vagy 8)\n      --all                 Az összes engedélyezett regisztrált csatorna feldolgozása\n      --resume              Befejezetlen feladat folytatása (formátumok a feladat indításától)\n      --image-format <fmt>  Állókép-formátum: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Animációs formátum: original/gif/mp4/mov/webm\n      --quality <1-100>     Minőség JPG/WebP/JXL/videóhoz (alapértelmezett: beállítás vagy 92)\n      --ffmpeg <path>       ffmpeg elérési útja (JXL/videóhoz; alapértelmezett: automatikus észlelés)\n                            Formátum/minőség/ffmpeg kihagyva örökli a GUI-beállításokat\n      --lang <language>     Megjelenítési nyelv: system/ja_jp/en_us/zh_cn/... (alapértelmezett: GUI-beállítás vagy system)\n  -h, --help                Súgó megjelenítése\n\nCsatornák (több is megadható):\n  @handle / UC... (csatornaazonosító) / https://www.youtube.com/@handle stb.\n\nKörnyezet:\n  YTCD_COOKIE   Opcionális Cookie fejléc karakterlánc (csak tagoknak szóló bejegyzések stb.; nyilvánoshoz nem kell)\n",
   "cli.err.output": "A --output mappát igényel",
   "cli.err.max_posts": "A --max-posts számot igényel",
   "cli.err.image_format": "A --image-format értéke original/jpg/png/jxl/webp egyike kell legyen",
@@ -96,5 +96,12 @@
   "main.input_title": "Csatorna megadása",
   "main.output_title": "Cél és formátum",
   "button.open_settings": "Módosítás a Settingsben",
-  "settings.display_title": "Megjelenítés"
+  "settings.display_title": "Megjelenítés",
+  "download.title": "Letöltés",
+  "download.parallel": "Párhuzamos letöltések:",
+  "download.parallel_note": "Csak a képfájlok töltődnek párhuzamosan. A bejegyzések felsorolása soros marad, így az érték növelése nem növeli a felsorolási terhelést. A nagyon magas értékek megterhelhetik a szervert.",
+  "stats.active": "{count} letöltés folyamatban",
+  "channels.enabled": "Engedélyezve",
+  "channels.fetching": "Csatornainformáció lekérése…",
+  "cli.err.parallel": "A --parallel értékének 1 és 64 közötti számnak kell lennie"
 }

@@ -38,6 +38,8 @@ pub fn run(args: &[String]) -> i32 {
     let mut max_posts = 0usize;
     // 形式設定はGUI設定を既定とし、CLIフラグで上書きする
     let mut formats: FormatSettings = crate::state::load_state().settings.formats;
+    // 並列ダウンロード数もGUI設定を既定とし、--parallelで上書きする
+    let mut parallel: Option<usize> = None;
 
     let mut i = 0;
     while i < args.len() {
@@ -110,6 +112,18 @@ pub fn run(args: &[String]) -> i32 {
                     }
                 }
             }
+            "--parallel" => {
+                i += 1;
+                match args.get(i).and_then(|v| v.parse::<usize>().ok()) {
+                    Some(v) if (1..=crate::state::MAX_PARALLEL_DOWNLOADS).contains(&v) => {
+                        parallel = Some(v)
+                    }
+                    _ => {
+                        eprintln!("{}", tr.t("cli.err.parallel"));
+                        return 2;
+                    }
+                }
+            }
             "--resume" => resume = true,
             "--all" => all_registered = true,
             other if other.starts_with('-') && !other.starts_with("@") => {
@@ -132,16 +146,17 @@ pub fn run(args: &[String]) -> i32 {
     if resume {
         let cancel = AtomicBool::new(false);
         let exit_code = std::cell::Cell::new(0);
-        let found = crate::job::resume_job(cookie.as_deref(), &cancel, &|event| match event {
-            Event::Log(msg) => println!("{msg}"),
-            Event::Progress(_) => {}
-            Event::Finished { ok, message } => {
-                println!("{message}");
-                if !ok {
-                    exit_code.set(1);
+        let found =
+            crate::job::resume_job(cookie.as_deref(), parallel, &cancel, &|event| match event {
+                Event::Log(msg) => println!("{msg}"),
+                Event::Progress(_) | Event::ChannelProfile(_) => {}
+                Event::Finished { ok, message } => {
+                    println!("{message}");
+                    if !ok {
+                        exit_code.set(1);
+                    }
                 }
-            }
-        });
+            });
         if !found {
             println!("{}", tr.t("cli.no_unfinished"));
             return 0;
@@ -175,12 +190,14 @@ pub fn run(args: &[String]) -> i32 {
         cookie,
         max_posts,
         formats: formats.normalized(),
+        parallel_downloads: parallel
+            .unwrap_or_else(|| crate::state::load_state().settings.parallel_downloads),
     };
     let cancel = AtomicBool::new(false);
     let exit_code = std::cell::Cell::new(0);
     run_job(&config, &cancel, &|event| match event {
         Event::Log(msg) => println!("{msg}"),
-        Event::Progress(_) => {}
+        Event::Progress(_) | Event::ChannelProfile(_) => {}
         Event::Finished { ok, message } => {
             println!("{message}");
             if !ok {

@@ -21,7 +21,8 @@ use youtube_community_downloader::state::{
     load_state, save_state, RegisteredChannel, Settings, ThemeSetting,
 };
 use youtube_community_downloader::{
-    normalize_output_setting, resolve_output_dir, Event, JobConfig, Stats, DEFAULT_OUTPUT_DIR,
+    normalize_output_setting, resolve_output_dir, ChannelProfile, Event, JobConfig, Stats,
+    DEFAULT_OUTPUT_DIR,
 };
 
 /// 起動トラブル調査用ログ（%TEMP%\ycd-gui.log）。通常動作には影響しない。
@@ -51,13 +52,16 @@ fn main() -> eframe::Result<()> {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([880.0, 780.0])
             .with_min_inner_size([640.0, 560.0])
-            .with_title("YouTube Community Downloader v1.2.0")
+            .with_title(concat!(
+                "YouTube Community Downloader v",
+                env!("CARGO_PKG_VERSION")
+            ))
             .with_icon(app_icon()),
         ..Default::default()
     };
     startup_log("run_native call");
     let result = eframe::run_native(
-        "YouTube Community Downloader v1.2.0",
+        concat!("YouTube Community Downloader v", env!("CARGO_PKG_VERSION")),
         options,
         Box::new(|cc| {
             startup_log("creator called");
@@ -217,6 +221,18 @@ struct App {
     preview: Option<(PathBuf, egui::TextureHandle)>,
     /// ソーシャルアイコン（GitHub黒 / GitHub白 / Hugging Face / Ko-fi）のテクスチャ
     social_textures: Option<[egui::TextureHandle; 4]>,
+    /// 登録チャンネルのアイコン／ヘッダー画像テクスチャ（URLキー、v1.3.0）
+    channel_textures: HashMap<String, egui::TextureHandle>,
+    channel_texture_order: VecDeque<String>,
+    channel_texture_failed: HashSet<String>,
+    channel_image_inflight: HashSet<String>,
+    channel_image_receiver: Option<mpsc::Receiver<(String, Option<egui::ColorImage>)>>,
+    channel_image_sender: Option<mpsc::Sender<(String, Option<egui::ColorImage>)>>,
+    /// 登録チャンネル情報の補完取得（v1.3.0）
+    profile_receiver: Option<mpsc::Receiver<(String, Result<ChannelProfile, String>)>>,
+    profile_sender: Option<mpsc::Sender<(String, Result<ChannelProfile, String>)>>,
+    profile_fetching: HashSet<String>,
+    profile_attempted: HashSet<String>,
 }
 
 impl App {
@@ -224,6 +240,10 @@ impl App {
         let state = load_state();
         let mut settings = state.settings;
         settings.formats = settings.formats.clone().normalized();
+        settings.parallel_downloads =
+            youtube_community_downloader::state::normalize_parallel_downloads(
+                settings.parallel_downloads,
+            );
         // 初期保存先は相対指定 "downloads"（実行時にexeフォルダ基準で解決）。
         // 旧版の初期値（exe隣 downloads の絶対パス）だけ相対指定へ移行し、
         // ユーザーが指定した保存先はそのまま使う。
@@ -266,6 +286,16 @@ impl App {
             thumb_failed: HashSet::new(),
             preview: None,
             social_textures: None,
+            channel_textures: HashMap::new(),
+            channel_texture_order: VecDeque::new(),
+            channel_texture_failed: HashSet::new(),
+            channel_image_inflight: HashSet::new(),
+            channel_image_receiver: None,
+            channel_image_sender: None,
+            profile_receiver: None,
+            profile_sender: None,
+            profile_fetching: HashSet::new(),
+            profile_attempted: HashSet::new(),
         };
         app.refresh_ffmpeg_status();
         app.refresh_thumbs();
@@ -377,6 +407,7 @@ impl App {
             cookie: None, // spawn_worker側で渡す
             max_posts: self.settings.max_posts,
             formats: self.settings.formats.clone(),
+            parallel_downloads: self.settings.parallel_downloads,
         };
         self.spawn_worker(move |cookie, cancel, emit| {
             let mut config = config;
@@ -386,6 +417,8 @@ impl App {
     }
 
     /// メインの入力欄のチャンネルを実行する（アクションバー用）。
+    /// 入力されたチャンネルは登録チャンネルにも追加され、実行時に
+    /// ユーザー名・表示名・ID・アイコン・ヘッダーが取得される（v1.3.0）。
     fn start_input_channels(&mut self) {
         let channels: Vec<String> = self
             .channels_text
@@ -393,6 +426,13 @@ impl App {
             .map(|l| l.trim().to_string())
             .filter(|l| !l.is_empty())
             .collect();
+        for input in &channels {
+            if !self.settings.channels.iter().any(|c| &c.input == input) {
+                self.settings
+                    .channels
+                    .push(RegisteredChannel::new(input.clone()));
+            }
+        }
         self.start_channels(channels);
     }
 
@@ -410,7 +450,7 @@ impl App {
 
     fn start_resume(&mut self) {
         self.spawn_worker(|cookie, cancel, emit| {
-            resume_job(cookie, cancel, emit);
+            resume_job(cookie, None, cancel, emit);
         });
     }
 
@@ -440,6 +480,9 @@ impl App {
                     }
                 }
                 Ok(Event::Progress(stats)) => self.stats = stats,
+                Ok(Event::ChannelProfile(profile)) => {
+                    self.apply_channel_profile(&profile);
+                }
                 Ok(Event::Finished { message, .. }) => {
                     self.running = false;
                     self.status_raw = Some(message.clone());
@@ -500,6 +543,175 @@ impl App {
                 None
             }
         }
+    }
+    /// 取得したプロフィールを登録チャンネルへ反映する（v1.3.0）。
+    fn apply_channel_profile(&mut self, profile: &ChannelProfile) {
+        let pos = self.settings.channels.iter().position(|c| {
+            c.input == profile.input
+                || (!profile.channel_id.is_empty() && c.channel_id == profile.channel_id)
+                || (!profile.handle.is_empty() && c.handle.eq_ignore_ascii_case(&profile.handle))
+        });
+        match pos {
+            Some(i) => self.settings.channels[i].apply_profile(profile),
+            None => {
+                let mut channel = RegisteredChannel::new(profile.input.clone());
+                channel.apply_profile(profile);
+                self.settings.channels.push(channel);
+            }
+        }
+    }
+
+    /// プロフィール未取得の登録チャンネルの補完取得を開始する（v1.3.0）。
+    /// 失敗しても既存表示のまま壊さず、同じ入力では再試行しない
+    /// （次回ダウンロード／一括実行時にジョブ側でも補完される）。
+    fn request_profile_fetch(&mut self, input: &str) {
+        if self.profile_fetching.contains(input) || self.profile_attempted.contains(input) {
+            return;
+        }
+        if self.profile_sender.is_none() {
+            let (tx, rx) = mpsc::channel();
+            self.profile_sender = Some(tx);
+            self.profile_receiver = Some(rx);
+        }
+        let Some(tx) = self.profile_sender.clone() else {
+            return;
+        };
+        self.profile_fetching.insert(input.to_string());
+        self.profile_attempted.insert(input.to_string());
+        let input = input.to_string();
+        let cookie = if self.cookie.trim().is_empty() {
+            None
+        } else {
+            Some(self.cookie.trim().to_string())
+        };
+        std::thread::spawn(move || {
+            let result = youtube_community_downloader::youtube::fetch_channel_profile(
+                &input,
+                cookie.as_deref(),
+            );
+            let _ = tx.send((input, result));
+        });
+    }
+
+    fn poll_profiles(&mut self) {
+        let Some(rx) = self.profile_receiver.take() else {
+            return;
+        };
+        let mut changed = false;
+        loop {
+            match rx.try_recv() {
+                Ok((input, result)) => {
+                    self.profile_fetching.remove(&input);
+                    if let Ok(profile) = result {
+                        self.apply_channel_profile(&profile);
+                        changed = true;
+                    }
+                }
+                Err(mpsc::TryRecvError::Empty) => break,
+                Err(mpsc::TryRecvError::Disconnected) => {
+                    self.profile_sender = None;
+                    break;
+                }
+            }
+        }
+        self.profile_receiver = Some(rx);
+        if changed {
+            self.persist_settings();
+        }
+    }
+
+    /// アイコン／ヘッダー画像のテクスチャを返す。未取得なら
+    /// バックグラウンドで取得を開始して None（プレースホルダ表示）。
+    fn channel_texture(
+        &mut self,
+        ctx: &egui::Context,
+        url: &str,
+        max_dim: u32,
+    ) -> Option<egui::TextureHandle> {
+        if url.is_empty() {
+            return None;
+        }
+        if let Some(tex) = self.channel_textures.get(url) {
+            return Some(tex.clone());
+        }
+        if self.channel_texture_failed.contains(url) || self.channel_image_inflight.contains(url) {
+            return None;
+        }
+        // 同時取得は最大8件まで（ブロックが大量でも一気に叩かない）
+        if self.channel_image_inflight.len() >= 8 {
+            ctx.request_repaint_after(std::time::Duration::from_millis(200));
+            return None;
+        }
+        if self.channel_image_sender.is_none() {
+            let (tx, rx) = mpsc::channel();
+            self.channel_image_sender = Some(tx);
+            self.channel_image_receiver = Some(rx);
+        }
+        let tx = self.channel_image_sender.clone()?;
+        self.channel_image_inflight.insert(url.to_string());
+        let url = url.to_string();
+        std::thread::spawn(move || {
+            let image = (|| -> Option<egui::ColorImage> {
+                let client = youtube_community_downloader::youtube::build_client().ok()?;
+                let bytes = client
+                    .get(&url)
+                    .send()
+                    .ok()?
+                    .error_for_status()
+                    .ok()?
+                    .bytes()
+                    .ok()?;
+                let img = image::load_from_memory(&bytes).ok()?;
+                let thumb = img.thumbnail(max_dim, max_dim).to_rgba8();
+                let size = [thumb.width() as usize, thumb.height() as usize];
+                Some(egui::ColorImage::from_rgba_unmultiplied(
+                    size,
+                    thumb.as_raw(),
+                ))
+            })();
+            let _ = tx.send((url, image));
+        });
+        None
+    }
+
+    fn poll_channel_images(&mut self, ctx: &egui::Context) {
+        let Some(rx) = self.channel_image_receiver.take() else {
+            return;
+        };
+        loop {
+            match rx.try_recv() {
+                Ok((url, image)) => {
+                    self.channel_image_inflight.remove(&url);
+                    match image {
+                        Some(color) => {
+                            let tex = ctx.load_texture(
+                                format!("channel:{url}"),
+                                color,
+                                egui::TextureOptions::LINEAR,
+                            );
+                            self.channel_textures.insert(url.clone(), tex);
+                            self.channel_texture_order.push_back(url);
+                            while self.channel_textures.len() > 240 {
+                                if let Some(old) = self.channel_texture_order.pop_front() {
+                                    self.channel_textures.remove(&old);
+                                } else {
+                                    break;
+                                }
+                            }
+                        }
+                        None => {
+                            self.channel_texture_failed.insert(url);
+                        }
+                    }
+                }
+                Err(mpsc::TryRecvError::Empty) => break,
+                Err(mpsc::TryRecvError::Disconnected) => {
+                    self.channel_image_sender = None;
+                    break;
+                }
+            }
+        }
+        self.channel_image_receiver = Some(rx);
     }
 }
 
@@ -785,6 +997,53 @@ fn card<R>(ui: &mut egui::Ui, add_contents: impl FnOnce(&mut egui::Ui) -> R) -> 
         .inner
 }
 
+/// 画像を指定サイズにカバー（中央クロップ）で描く。無ければ
+/// プレースホルダ（淡い面＋表示名の頭文字）を描く（v1.3.0）。
+fn draw_cover_or_placeholder(
+    ui: &mut egui::Ui,
+    tex: Option<&egui::TextureHandle>,
+    size: egui::Vec2,
+    label: &str,
+) {
+    let (rect, _) = ui.allocate_exact_size(size, egui::Sense::hover());
+    let painter = ui.painter_at(rect);
+    match tex {
+        Some(tex) => {
+            let tex_size = tex.size_vec2();
+            // カバー用UV: 対象アスペクトに合わせて中央を切り取る
+            let target_ratio = size.x / size.y;
+            let tex_ratio = tex_size.x / tex_size.y;
+            let uv = if tex_ratio > target_ratio {
+                let w = target_ratio / tex_ratio;
+                let x0 = (1.0 - w) / 2.0;
+                egui::Rect::from_min_max(egui::pos2(x0, 0.0), egui::pos2(x0 + w, 1.0))
+            } else {
+                let h = tex_ratio / target_ratio;
+                let y0 = (1.0 - h) / 2.0;
+                egui::Rect::from_min_max(egui::pos2(0.0, y0), egui::pos2(1.0, y0 + h))
+            };
+            painter.image(tex.id(), rect, uv, egui::Color32::WHITE);
+        }
+        None => {
+            painter.rect_filled(
+                rect,
+                egui::CornerRadius::same(8),
+                ui.visuals().faint_bg_color,
+            );
+            let initial: String = label.chars().take(1).collect();
+            if !initial.is_empty() {
+                painter.text(
+                    rect.center(),
+                    egui::Align2::CENTER_CENTER,
+                    initial,
+                    egui::FontId::proportional(24.0),
+                    ui.visuals().weak_text_color(),
+                );
+            }
+        }
+    }
+}
+
 /// 手順カードの見出し（①②③＋赤い番号）。
 fn step_heading(ui: &mut egui::Ui, step: &str, text: &str) {
     ui.horizontal(|ui| {
@@ -854,12 +1113,18 @@ impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.poll_events();
         self.poll_test();
+        self.poll_profiles();
+        self.poll_channel_images(ctx);
         // 言語切替に即時追従させるため、このフレームの翻訳テーブルを複製して使う
         let tr = self.i18n.clone();
         if self.social_textures.is_none() {
             self.social_textures = Some(load_social_textures(ctx));
         }
-        if self.running || self.test_receiver.is_some() {
+        if self.running
+            || self.test_receiver.is_some()
+            || !self.profile_fetching.is_empty()
+            || !self.channel_image_inflight.is_empty()
+        {
             ctx.request_repaint_after(std::time::Duration::from_millis(100));
         }
 
@@ -918,7 +1183,7 @@ impl eframe::App for App {
                         .size(17.0),
                 );
                 ui.label(
-                    egui::RichText::new("v1.2.0")
+                    egui::RichText::new(concat!("v", env!("CARGO_PKG_VERSION")))
                         .small()
                         .color(ui.visuals().weak_text_color()),
                 );
@@ -1247,13 +1512,19 @@ impl App {
                     tr.t("format.quality"),
                     self.settings.formats.quality
                 ));
+                ui.separator();
+                ui.label(format!(
+                    "{} {}",
+                    tr.t("download.parallel"),
+                    self.settings.parallel_downloads
+                ));
             });
         });
         ui.add_space(6.0);
 
         let s = &self.stats;
         if s.images_found > 0 || self.running {
-            ui.label(tr.tf(
+            let mut line = tr.tf(
                 "stats.line",
                 &[
                     ("channel", s.channel.clone()),
@@ -1264,7 +1535,12 @@ impl App {
                     ("skipped", s.skipped.to_string()),
                     ("failed", s.failed.to_string()),
                 ],
-            ));
+            );
+            if s.active_downloads > 0 {
+                line.push_str(" / ");
+                line.push_str(&tr.tf("stats.active", &[("count", s.active_downloads.to_string())]));
+            }
+            ui.label(line);
             let done = s.downloaded + s.skipped + s.failed;
             if s.images_found > 0 {
                 ui.add(
@@ -1313,9 +1589,11 @@ impl App {
         }
     }
 
-    /// 登録チャンネルカテゴリー（v1.2.0でメインから分離）。
-    /// 追加・削除・有効/無効の管理に専念し、一括実行は
-    /// 下部アクションバーの大きなボタンから行う。
+    /// 登録チャンネルカテゴリー（v1.2.0でメインから分離、v1.3.0でブロック表示）。
+    /// 縦長のほぼ正方形のブロックを、ウィンドウ幅に応じて横並び数が
+    /// 変わるグリッドで表示する。ブロック内はヘッダー画像・アイコン・
+    /// 表示名・ユーザー名（@handle）・ユーザーID（UC…）。
+    /// 有効/無効・削除・追加・一括実行（アクションバー）は従来どおり。
     fn ui_channels(&mut self, ui: &mut egui::Ui, tr: &Translations) {
         ui.heading(format!(
             "{}  ({})",
@@ -1325,52 +1603,22 @@ impl App {
         support_text(ui, &tr.t("channels.registered_label"));
         ui.add_space(8.0);
 
-        card(ui, |ui| {
-            let mut changed = false;
-            let mut delete_idx: Option<usize> = None;
-            egui::ScrollArea::vertical()
-                .id_salt("registered")
-                .max_height(360.0)
-                .auto_shrink([false, true])
-                .show(ui, |ui| {
-                    if self.settings.channels.is_empty() {
-                        ui.label(tr.t("channels.none"));
-                    }
-                    for (i, ch) in self.settings.channels.iter_mut().enumerate() {
-                        ui.horizontal(|ui| {
-                            if ui
-                                .add_enabled(
-                                    !self.running,
-                                    egui::Checkbox::new(&mut ch.enabled, ""),
-                                )
-                                .changed()
-                            {
-                                changed = true;
-                            }
-                            ui.label(&ch.input);
-                            ui.with_layout(
-                                egui::Layout::right_to_left(egui::Align::Center),
-                                |ui| {
-                                    if ui
-                                        .add_enabled(
-                                            !self.running,
-                                            egui::Button::new(tr.t("button.delete")),
-                                        )
-                                        .clicked()
-                                    {
-                                        delete_idx = Some(i);
-                                    }
-                                },
-                            );
-                        });
-                        ui.separator();
-                    }
-                });
-            if let Some(i) = delete_idx {
-                self.settings.channels.remove(i);
-                changed = true;
+        // プロフィール未取得の登録は画面表示時に補完取得する（失敗しても壊さない）
+        if !self.running {
+            let missing: Vec<String> = self
+                .settings
+                .channels
+                .iter()
+                .filter(|c| !c.has_profile())
+                .map(|c| c.input.clone())
+                .collect();
+            for input in missing {
+                self.request_profile_fetch(&input);
             }
-            ui.add_space(6.0);
+        }
+
+        // 追加フォーム
+        card(ui, |ui| {
             ui.horizontal(|ui| {
                 let resp = ui.add_enabled(
                     !self.running,
@@ -1390,19 +1638,226 @@ impl App {
                     let input = self.new_channel.trim().to_string();
                     if !input.is_empty() && !self.settings.channels.iter().any(|c| c.input == input)
                     {
-                        self.settings.channels.push(RegisteredChannel {
-                            input,
-                            enabled: true,
-                        });
+                        self.settings
+                            .channels
+                            .push(RegisteredChannel::new(input.clone()));
                         self.new_channel.clear();
-                        changed = true;
+                        self.persist_settings();
+                        self.request_profile_fetch(&input);
                     }
                 }
             });
-            if changed {
-                self.persist_settings();
-            }
         });
+        ui.add_space(8.0);
+
+        if self.settings.channels.is_empty() {
+            ui.label(tr.t("channels.none"));
+            return;
+        }
+
+        // ブロックの寸法: 目標幅236pxで列数を決め、余白を均等に配る。
+        // 高さは幅の約1.24倍（縦長のほぼ正方形）。
+        let spacing = 10.0f32;
+        let avail = ui.available_width();
+        let cols = (((avail + spacing) / (236.0 + spacing)).floor() as usize).max(1);
+        let cell_w = ((avail - spacing * (cols as f32 - 1.0)) / cols as f32).clamp(190.0, 280.0);
+        let cell_h = cell_w * 1.24;
+        let rows = self.settings.channels.len().div_ceil(cols);
+        let channels = self.settings.channels.clone();
+        let ctx = ui.ctx().clone();
+        let mut toggle_idx: Option<usize> = None;
+        let mut delete_idx: Option<usize> = None;
+
+        egui::ScrollArea::vertical()
+            .id_salt("registered_blocks")
+            .auto_shrink([false, false])
+            .show_rows(ui, cell_h + spacing, rows, |ui, row_range| {
+                for row in row_range {
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = spacing;
+                        for col in 0..cols {
+                            let idx = row * cols + col;
+                            let Some(ch) = channels.get(idx) else {
+                                break;
+                            };
+                            let (toggle, delete) =
+                                self.channel_block(ui, tr, &ctx, ch, cell_w, cell_h);
+                            if toggle {
+                                toggle_idx = Some(idx);
+                            }
+                            if delete {
+                                delete_idx = Some(idx);
+                            }
+                        }
+                    });
+                    ui.add_space(spacing);
+                }
+            });
+
+        let mut changed = false;
+        if let Some(i) = toggle_idx {
+            if let Some(ch) = self.settings.channels.get_mut(i) {
+                ch.enabled = !ch.enabled;
+                changed = true;
+            }
+        }
+        if let Some(i) = delete_idx {
+            if i < self.settings.channels.len() {
+                self.settings.channels.remove(i);
+                changed = true;
+            }
+        }
+        if changed {
+            self.persist_settings();
+        }
+    }
+
+    /// 登録チャンネル1件分のブロック。戻り値は (有効切替, 削除)。
+    fn channel_block(
+        &mut self,
+        ui: &mut egui::Ui,
+        tr: &Translations,
+        ctx: &egui::Context,
+        ch: &RegisteredChannel,
+        cell_w: f32,
+        cell_h: f32,
+    ) -> (bool, bool) {
+        let visuals = ui.visuals().clone();
+        let accent = egui::Color32::from_rgb(200, 30, 30);
+        let stroke = if ch.enabled {
+            egui::Stroke::new(2.0_f32, accent)
+        } else {
+            egui::Stroke::new(1.0_f32, visuals.widgets.noninteractive.bg_stroke.color)
+        };
+        let mut toggle = false;
+        let mut delete = false;
+        let banner_tex = self.channel_texture(ctx, &ch.banner_url, 640);
+        let avatar_tex = self.channel_texture(ctx, &ch.avatar_url, 256);
+        let fetching = self.profile_fetching.contains(&ch.input);
+        egui::Frame::new()
+            .fill(visuals.window_fill)
+            .stroke(stroke)
+            .corner_radius(egui::CornerRadius::same(12))
+            .inner_margin(egui::Margin::same(10))
+            .show(ui, |ui| {
+                ui.vertical(|ui| {
+                    ui.set_width(cell_w - 24.0);
+                    ui.set_height(cell_h - 24.0);
+                    let inner_w = cell_w - 24.0;
+                    // ヘッダー画像（上部、横いっぱい）
+                    draw_cover_or_placeholder(
+                        ui,
+                        banner_tex.as_ref(),
+                        egui::vec2(inner_w, 64.0),
+                        &ch.display_name,
+                    );
+                    ui.add_space(8.0);
+                    // アイコン＋表示名
+                    ui.horizontal(|ui| {
+                        match &avatar_tex {
+                            Some(tex) => {
+                                ui.add(
+                                    egui::Image::new((tex.id(), egui::vec2(56.0, 56.0)))
+                                        .fit_to_exact_size(egui::vec2(56.0, 56.0))
+                                        .corner_radius(egui::CornerRadius::same(28)),
+                                );
+                            }
+                            None => {
+                                draw_cover_or_placeholder(
+                                    ui,
+                                    None,
+                                    egui::vec2(56.0, 56.0),
+                                    &ch.display_name,
+                                );
+                            }
+                        }
+                        ui.vertical(|ui| {
+                            let name = if ch.display_name.is_empty() {
+                                ch.input.clone()
+                            } else {
+                                ch.display_name.clone()
+                            };
+                            let color = if ch.enabled {
+                                visuals.text_color()
+                            } else {
+                                visuals.weak_text_color()
+                            };
+                            ui.add(
+                                egui::Label::new(
+                                    egui::RichText::new(&name).strong().size(16.0).color(color),
+                                )
+                                .truncate(),
+                            )
+                            .on_hover_text(&name);
+                            if fetching {
+                                ui.label(
+                                    egui::RichText::new(tr.t("channels.fetching"))
+                                        .small()
+                                        .color(visuals.weak_text_color()),
+                                );
+                            }
+                        });
+                    });
+                    ui.add_space(6.0);
+                    // ユーザー名（@handle）とユーザーID（UC…）
+                    let handle = if ch.handle.is_empty() {
+                        ch.input.clone()
+                    } else {
+                        ch.handle.clone()
+                    };
+                    ui.add(
+                        egui::Label::new(
+                            egui::RichText::new(&handle)
+                                .size(14.0)
+                                .color(visuals.weak_text_color()),
+                        )
+                        .truncate(),
+                    )
+                    .on_hover_text(&handle);
+                    if !ch.channel_id.is_empty() {
+                        ui.add(
+                            egui::Label::new(
+                                egui::RichText::new(&ch.channel_id)
+                                    .small()
+                                    .monospace()
+                                    .color(visuals.weak_text_color()),
+                            )
+                            .truncate(),
+                        )
+                        .on_hover_text(&ch.channel_id);
+                    }
+                    // 下部: 有効切替と削除
+                    ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
+                        ui.horizontal(|ui| {
+                            let mut enabled = ch.enabled;
+                            if ui
+                                .add_enabled(
+                                    !self.running,
+                                    egui::Checkbox::new(&mut enabled, tr.t("channels.enabled")),
+                                )
+                                .changed()
+                            {
+                                toggle = true;
+                            }
+                            ui.with_layout(
+                                egui::Layout::right_to_left(egui::Align::Center),
+                                |ui| {
+                                    if ui
+                                        .add_enabled(
+                                            !self.running,
+                                            egui::Button::new(tr.t("button.delete")),
+                                        )
+                                        .clicked()
+                                    {
+                                        delete = true;
+                                    }
+                                },
+                            );
+                        });
+                    });
+                });
+            });
+        (toggle, delete)
     }
 
     /// Settingsタブ。CubePDF/Lhaplus型のグループ枠＋ラベル左整列。
@@ -1543,6 +1998,27 @@ impl App {
                         }
                     });
                     support_text(ui, &tr.t("output.hint"));
+                });
+                ui.add_space(8.0);
+
+                // ダウンロード（v1.3.0: 並列ダウンロード数）
+                card(ui, |ui| {
+                    group_heading(ui, &tr.t("download.title"));
+                    ui.horizontal(|ui| {
+                        ui.label(tr.t("download.parallel"));
+                        let before = self.settings.parallel_downloads;
+                        ui.add_enabled(
+                            !self.running,
+                            egui::Slider::new(
+                                &mut self.settings.parallel_downloads,
+                                1..=youtube_community_downloader::state::MAX_PARALLEL_DOWNLOADS,
+                            ),
+                        );
+                        if self.settings.parallel_downloads != before && !self.running {
+                            self.persist_settings();
+                        }
+                    });
+                    support_text(ui, &tr.t("download.parallel_note"));
                 });
                 ui.add_space(8.0);
 

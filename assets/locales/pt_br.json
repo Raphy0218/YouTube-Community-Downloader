@@ -29,7 +29,7 @@
   "cli.err.quality": "--quality deve ser um número de 1 a 100",
   "cli.err.unknown_option": "Opção desconhecida: {option}",
   "cli.no_unfinished": "Nenhuma tarefa inacabada",
-  "cli.usage": "YouTube Community Downloader v1.2.0\nBaixe em lote imagens de postagens da comunidade do YouTube, organizadas por canal.\n\nUso:\n  youtube-community-downloader            Iniciar a GUI\n  youtube-community-downloader-cli [options] <channel...>\n\nOpções:\n  -o, --output <folder>     Pasta de saída (padrão: ./downloads)\n      --max-posts <count>   Limite de postagens por canal (0 = ilimitado, padrão)\n      --all                 Processar todos os canais registrados ativados\n      --resume              Retomar a tarefa inacabada (formatos do início da tarefa)\n      --image-format <fmt>  Formato de imagem estática: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Formato de animação: original/gif/mp4/mov/webm\n      --quality <1-100>     Qualidade para JPG/WebP/JXL/vídeo (padrão: configuração ou 92)\n      --ffmpeg <path>       Caminho do ffmpeg (para JXL/vídeo; padrão: detecção automática)\n                            Formato/qualidade/ffmpeg herdam as configurações da GUI se omitidos\n      --lang <language>     Idioma de exibição: system/ja_jp/en_us/zh_cn/... (padrão: configuração da GUI ou sistema)\n  -h, --help                Mostrar esta ajuda\n\nCanais (vários permitidos):\n  @handle / UC... (ID do canal) / https://www.youtube.com/@handle etc.\n\nAmbiente:\n  YTCD_COOKIE   String opcional do cabeçalho Cookie (postagens só para membros etc.; não é necessária para postagens públicas)\n",
+  "cli.usage": "YouTube Community Downloader v1.3.0\nBaixe em lote imagens de postagens da comunidade do YouTube, organizadas por canal.\n\nUso:\n  youtube-community-downloader            Iniciar a GUI\n  youtube-community-downloader-cli [options] <channel...>\n\nOpções:\n  -o, --output <folder>     Pasta de saída (padrão: ./downloads)\n      --max-posts <count>   Limite de postagens por canal (0 = ilimitado, padrão)\n      --parallel <1-64>     Downloads em paralelo 1-64 (padrão: configuração ou 8)\n      --all                 Processar todos os canais registrados ativados\n      --resume              Retomar a tarefa inacabada (formatos do início da tarefa)\n      --image-format <fmt>  Formato de imagem estática: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Formato de animação: original/gif/mp4/mov/webm\n      --quality <1-100>     Qualidade para JPG/WebP/JXL/vídeo (padrão: configuração ou 92)\n      --ffmpeg <path>       Caminho do ffmpeg (para JXL/vídeo; padrão: detecção automática)\n                            Formato/qualidade/ffmpeg herdam as configurações da GUI se omitidos\n      --lang <language>     Idioma de exibição: system/ja_jp/en_us/zh_cn/... (padrão: configuração da GUI ou sistema)\n  -h, --help                Mostrar esta ajuda\n\nCanais (vários permitidos):\n  @handle / UC... (ID do canal) / https://www.youtube.com/@handle etc.\n\nAmbiente:\n  YTCD_COOKIE   String opcional do cabeçalho Cookie (postagens só para membros etc.; não é necessária para postagens públicas)\n",
   "cookie.description": "Normalmente não é necessário. Só se for preciso, cole a string do cabeçalho Cookie de um navegador conectado ao YouTube. Ela é usada apenas na memória e nunca é salva.",
   "cookie.show": "Mostrar",
   "cookie.title": "Cookie de login (opcional, para postagens só para membros etc.)",
@@ -96,5 +96,12 @@
   "main.input_title": "Entrada de canal",
   "main.output_title": "Destino e formato",
   "button.open_settings": "Alterar em Settings",
-  "settings.display_title": "Exibição"
+  "settings.display_title": "Exibição",
+  "download.title": "Download",
+  "download.parallel": "Downloads em paralelo:",
+  "download.parallel_note": "Apenas os arquivos de imagem são baixados em paralelo. A enumeração de postagens continua em série, então aumentar este valor não adiciona carga de enumeração. Valores muito altos podem sobrecarregar o servidor.",
+  "stats.active": "{count} baixando agora",
+  "channels.enabled": "Ativado",
+  "channels.fetching": "Buscando informações do canal…",
+  "cli.err.parallel": "--parallel deve ser um número de 1 a 64"
 }

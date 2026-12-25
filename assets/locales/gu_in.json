@@ -57,7 +57,7 @@
   "button.copy_path": "પાથ કૉપિ કરો",
   "thumbs.empty": "આઉટપુટ ફોલ્ડરમાં હજી કોઈ છબી નથી. ડાઉનલોડ કર્યા પછી \"ફરી લોડ કરો\" દબાવો.",
   "thumbs.no_preview": "(પૂર્વાવલોકન નથી)",
-  "cli.usage": "YouTube Community Downloader v1.2.0\nYouTube કમ્યુનિટી પોસ્ટની છબીઓ ચેનલ પ્રમાણે ગોઠવીને એકસાથે ડાઉનલોડ કરો\n\nઉપયોગ:\n  youtube-community-downloader            GUI શરૂ કરો\n  youtube-community-downloader-cli [options] <channel...>\n\nવિકલ્પો:\n  -o, --output <folder>     આઉટપુટ ફોલ્ડર (ડિફોલ્ટ: ./downloads)\n      --max-posts <count>   દરેક ચેનલ દીઠ પોસ્ટ મર્યાદા (0 = અમર્યાદિત, ડિફોલ્ટ)\n      --all                 બધી સક્ષમ નોંધાયેલી ચેનલો પર પ્રક્રિયા કરો\n      --resume              અધૂરું કામ ફરી શરૂ કરો (કામ શરૂ થયું ત્યારના ફોર્મેટ)\n      --image-format <fmt>  સ્થિર છબી ફોર્મેટ: original/jpg/png/jxl/webp\n      --anim-format <fmt>   એનિમેશન ફોર્મેટ: original/gif/mp4/mov/webm\n      --quality <1-100>     JPG/WebP/JXL/વિડિઓ માટે ગુણવત્તા (ડિફોલ્ટ: સેટિંગ અથવા 92)\n      --ffmpeg <path>       ffmpeg નો પાથ (JXL/વિડિઓ માટે; ડિફોલ્ટ: આપમેળે શોધ)\n                            છોડી દો તો ફોર્મેટ/ગુણવત્તા/ffmpeg GUI સેટિંગમાંથી લેવાય છે\n      --lang <language>     પ્રદર્શન ભાષા: system/ja_jp/en_us/zh_cn/... (ડિફોલ્ટ: GUI સેટિંગ અથવા system)\n  -h, --help                આ મદદ બતાવો\n\nચેનલો (એકથી વધુ ચાલશે):\n  @handle / UC... (channel ID) / https://www.youtube.com/@handle etc.\n\nપર્યાવરણ:\n  YTCD_COOKIE   વૈકલ્પિક Cookie હેડર સ્ટ્રિંગ (સભ્યો માટેની પોસ્ટ વગેરે; જાહેર પોસ્ટ માટે જરૂરી નથી)\n",
+  "cli.usage": "YouTube Community Downloader v1.3.0\nYouTube કમ્યુનિટી પોસ્ટની છબીઓ ચેનલ પ્રમાણે ગોઠવીને એકસાથે ડાઉનલોડ કરો\n\nઉપયોગ:\n  youtube-community-downloader            GUI શરૂ કરો\n  youtube-community-downloader-cli [options] <channel...>\n\nવિકલ્પો:\n  -o, --output <folder>     આઉટપુટ ફોલ્ડર (ડિફોલ્ટ: ./downloads)\n      --max-posts <count>   દરેક ચેનલ દીઠ પોસ્ટ મર્યાદા (0 = અમર્યાદિત, ડિફોલ્ટ)\n      --parallel <1-64>     સમાંતર ડાઉનલોડ 1-64 (ડિફોલ્ટ: સેટિંગ અથવા 8)\n      --all                 બધી સક્ષમ નોંધાયેલી ચેનલો પર પ્રક્રિયા કરો\n      --resume              અધૂરું કામ ફરી શરૂ કરો (કામ શરૂ થયું ત્યારના ફોર્મેટ)\n      --image-format <fmt>  સ્થિર છબી ફોર્મેટ: original/jpg/png/jxl/webp\n      --anim-format <fmt>   એનિમેશન ફોર્મેટ: original/gif/mp4/mov/webm\n      --quality <1-100>     JPG/WebP/JXL/વિડિઓ માટે ગુણવત્તા (ડિફોલ્ટ: સેટિંગ અથવા 92)\n      --ffmpeg <path>       ffmpeg નો પાથ (JXL/વિડિઓ માટે; ડિફોલ્ટ: આપમેળે શોધ)\n                            છોડી દો તો ફોર્મેટ/ગુણવત્તા/ffmpeg GUI સેટિંગમાંથી લેવાય છે\n      --lang <language>     પ્રદર્શન ભાષા: system/ja_jp/en_us/zh_cn/... (ડિફોલ્ટ: GUI સેટિંગ અથવા system)\n  -h, --help                આ મદદ બતાવો\n\nચેનલો (એકથી વધુ ચાલશે):\n  @handle / UC... (channel ID) / https://www.youtube.com/@handle etc.\n\nપર્યાવરણ:\n  YTCD_COOKIE   વૈકલ્પિક Cookie હેડર સ્ટ્રિંગ (સભ્યો માટેની પોસ્ટ વગેરે; જાહેર પોસ્ટ માટે જરૂરી નથી)\n",
   "cli.err.output": "--output માટે ફોલ્ડર જરૂરી છે",
   "cli.err.max_posts": "--max-posts માટે સંખ્યા જરૂરી છે",
   "cli.err.image_format": "--image-format original/jpg/png/jxl/webp માંથી એક હોવું જોઈએ",
@@ -96,5 +96,12 @@
   "main.input_title": "ચેનલ ઇનપુટ",
   "main.output_title": "સ્થળ અને ફોર્મેટ",
   "button.open_settings": "Settingsમાં બદલો",
-  "settings.display_title": "ડિસ્પ્લે"
+  "settings.display_title": "ડિસ્પ્લે",
+  "download.title": "ડાઉનલોડ",
+  "download.parallel": "સમાંતર ડાઉનલોડ:",
+  "download.parallel_note": "ફક્ત છબી ફાઇલો સમાંતર રીતે લાવવામાં આવે છે. પોસ્ટ યાદી ક્રમિક રહે છે, તેથી આ વધારવાથી યાદીનો ભાર વધતો નથી. ખૂબ ઊંચા મૂલ્યો સર્વર પર ભાર મૂકી શકે છે.",
+  "stats.active": "હમણાં {count} ડાઉનલોડ થઈ રહ્યા છે",
+  "channels.enabled": "સક્રિય",
+  "channels.fetching": "ચેનલ માહિતી લાવવામાં આવી રહી છે…",
+  "cli.err.parallel": "--parallel 1-64 ની સંખ્યા હોવી જોઈએ"
 }

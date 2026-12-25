@@ -57,7 +57,7 @@
   "button.copy_path": "Salin laluan",
   "thumbs.empty": "Belum ada imej dalam folder output. Tekan \"Muat semula\" selepas memuat turun.",
   "thumbs.no_preview": "(tiada pratonton)",
-  "cli.usage": "YouTube Community Downloader v1.2.0\nMuat turun secara pukal imej siaran komuniti YouTube, disusun mengikut saluran.\n\nPenggunaan:\n  youtube-community-downloader            Mulakan GUI\n  youtube-community-downloader-cli [options] <channel...>\n\nPilihan:\n  -o, --output <folder>     Folder output (lalai: ./downloads)\n      --max-posts <count>   Had siaran setiap saluran (0 = tanpa had, lalai)\n      --all                 Proses semua saluran berdaftar yang diaktifkan\n      --resume              Sambung semula tugas yang belum selesai (format dari mula tugas)\n      --image-format <fmt>  Format imej pegun: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Format animasi: original/gif/mp4/mov/webm\n      --quality <1-100>     Kualiti untuk JPG/WebP/JXL/video (lalai: tetapan atau 92)\n      --ffmpeg <path>       Laluan ke ffmpeg (untuk JXL/video; lalai: kesan automatik)\n                            Format/kualiti/ffmpeg mewarisi tetapan GUI jika ditinggalkan\n      --lang <language>     Bahasa paparan: system/ja_jp/en_us/zh_cn/... (lalai: tetapan GUI atau sistem)\n  -h, --help                Tunjuk bantuan ini\n\nSaluran (boleh banyak):\n  @handle / UC... (ID saluran) / https://www.youtube.com/@handle dsb.\n\nPersekitaran:\n  YTCD_COOKIE   Rentetan pengepala Cookie pilihan (siaran ahli sahaja dsb.; tidak diperlukan untuk siaran awam)\n",
+  "cli.usage": "YouTube Community Downloader v1.3.0\nMuat turun secara pukal imej siaran komuniti YouTube, disusun mengikut saluran.\n\nPenggunaan:\n  youtube-community-downloader            Mulakan GUI\n  youtube-community-downloader-cli [options] <channel...>\n\nPilihan:\n  -o, --output <folder>     Folder output (lalai: ./downloads)\n      --max-posts <count>   Had siaran setiap saluran (0 = tanpa had, lalai)\n      --parallel <1-64>     Muat turun selari 1-64 (lalai: tetapan atau 8)\n      --all                 Proses semua saluran berdaftar yang diaktifkan\n      --resume              Sambung semula tugas yang belum selesai (format dari mula tugas)\n      --image-format <fmt>  Format imej pegun: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Format animasi: original/gif/mp4/mov/webm\n      --quality <1-100>     Kualiti untuk JPG/WebP/JXL/video (lalai: tetapan atau 92)\n      --ffmpeg <path>       Laluan ke ffmpeg (untuk JXL/video; lalai: kesan automatik)\n                            Format/kualiti/ffmpeg mewarisi tetapan GUI jika ditinggalkan\n      --lang <language>     Bahasa paparan: system/ja_jp/en_us/zh_cn/... (lalai: tetapan GUI atau sistem)\n  -h, --help                Tunjuk bantuan ini\n\nSaluran (boleh banyak):\n  @handle / UC... (ID saluran) / https://www.youtube.com/@handle dsb.\n\nPersekitaran:\n  YTCD_COOKIE   Rentetan pengepala Cookie pilihan (siaran ahli sahaja dsb.; tidak diperlukan untuk siaran awam)\n",
   "cli.err.output": "--output memerlukan folder",
   "cli.err.max_posts": "--max-posts memerlukan nombor",
   "cli.err.image_format": "--image-format mestilah salah satu daripada original/jpg/png/jxl/webp",
@@ -96,5 +96,12 @@
   "main.input_title": "Input saluran",
   "main.output_title": "Destinasi & format",
   "button.open_settings": "Tukar dalam Settings",
-  "settings.display_title": "Paparan"
+  "settings.display_title": "Paparan",
+  "download.title": "Muat turun",
+  "download.parallel": "Muat turun selari:",
+  "download.parallel_note": "Hanya fail imej diambil secara selari. Penyenaraian siaran kekal bersiri, jadi menaikkan nilai ini tidak menambah beban penyenaraian. Nilai yang sangat tinggi boleh membebankan pelayan.",
+  "stats.active": "{count} sedang dimuat turun",
+  "channels.enabled": "Diaktifkan",
+  "channels.fetching": "Mengambil maklumat saluran…",
+  "cli.err.parallel": "--parallel mesti nombor 1-64"
 }

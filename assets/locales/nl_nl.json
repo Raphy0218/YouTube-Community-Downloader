@@ -57,7 +57,7 @@
   "button.copy_path": "Pad kopiëren",
   "thumbs.empty": "Nog geen afbeeldingen in de uitvoermap. Druk na het downloaden op \"Opnieuw laden\".",
   "thumbs.no_preview": "(geen voorbeeld)",
-  "cli.usage": "YouTube Community Downloader v1.2.0\nDownload YouTube-communitypostafbeeldingen in batch, geordend per kanaal.\n\nGebruik:\n  youtube-community-downloader            GUI starten\n  youtube-community-downloader-cli [options] <channel...>\n\nOpties:\n  -o, --output <folder>     Uitvoermap (standaard: ./downloads)\n      --max-posts <count>   Postlimiet per kanaal (0 = onbeperkt, standaard)\n      --all                 Alle ingeschakelde geregistreerde kanalen verwerken\n      --resume              Onvoltooide taak hervatten (formaten vanaf taakstart)\n      --image-format <fmt>  Formaat stilstaand beeld: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Animatieformaat: original/gif/mp4/mov/webm\n      --quality <1-100>     Kwaliteit voor JPG/WebP/JXL/video (standaard: instelling of 92)\n      --ffmpeg <path>       Pad naar ffmpeg (voor JXL/video; standaard: automatisch detecteren)\n                            Formaat/kwaliteit/ffmpeg erven GUI-instellingen indien weggelaten\n      --lang <language>     Weergavetaal: system/ja_jp/en_us/zh_cn/... (standaard: GUI-instelling of system)\n  -h, --help                Deze hulp tonen\n\nKanalen (meerdere toegestaan):\n  @handle / UC... (kanaal-ID) / https://www.youtube.com/@handle enz.\n\nOmgeving:\n  YTCD_COOKIE   Optionele Cookie-headerstring (posts alleen voor leden e.d.; niet nodig voor openbare posts)\n",
+  "cli.usage": "YouTube Community Downloader v1.3.0\nDownload YouTube-communitypostafbeeldingen in batch, geordend per kanaal.\n\nGebruik:\n  youtube-community-downloader            GUI starten\n  youtube-community-downloader-cli [options] <channel...>\n\nOpties:\n  -o, --output <folder>     Uitvoermap (standaard: ./downloads)\n      --max-posts <count>   Postlimiet per kanaal (0 = onbeperkt, standaard)\n      --parallel <1-64>     Parallelle downloads 1-64 (standaard: instelling of 8)\n      --all                 Alle ingeschakelde geregistreerde kanalen verwerken\n      --resume              Onvoltooide taak hervatten (formaten vanaf taakstart)\n      --image-format <fmt>  Formaat stilstaand beeld: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Animatieformaat: original/gif/mp4/mov/webm\n      --quality <1-100>     Kwaliteit voor JPG/WebP/JXL/video (standaard: instelling of 92)\n      --ffmpeg <path>       Pad naar ffmpeg (voor JXL/video; standaard: automatisch detecteren)\n                            Formaat/kwaliteit/ffmpeg erven GUI-instellingen indien weggelaten\n      --lang <language>     Weergavetaal: system/ja_jp/en_us/zh_cn/... (standaard: GUI-instelling of system)\n  -h, --help                Deze hulp tonen\n\nKanalen (meerdere toegestaan):\n  @handle / UC... (kanaal-ID) / https://www.youtube.com/@handle enz.\n\nOmgeving:\n  YTCD_COOKIE   Optionele Cookie-headerstring (posts alleen voor leden e.d.; niet nodig voor openbare posts)\n",
   "cli.err.output": "--output vereist een map",
   "cli.err.max_posts": "--max-posts vereist een getal",
   "cli.err.image_format": "--image-format moet een van original/jpg/png/jxl/webp zijn",
@@ -96,5 +96,12 @@
   "main.input_title": "Kanaalinvoer",
   "main.output_title": "Bestemming & formaat",
   "button.open_settings": "Wijzigen in Settings",
-  "settings.display_title": "Weergave"
+  "settings.display_title": "Weergave",
+  "download.title": "Downloaden",
+  "download.parallel": "Parallelle downloads:",
+  "download.parallel_note": "Alleen afbeeldingsbestanden worden parallel opgehaald. Het opsommen van posts blijft serieel, dus verhogen voegt geen opsommingsbelasting toe. Zeer hoge waarden kunnen de server belasten.",
+  "stats.active": "{count} nu aan het downloaden",
+  "channels.enabled": "Ingeschakeld",
+  "channels.fetching": "Kanaalinformatie ophalen…",
+  "cli.err.parallel": "--parallel moet een getal van 1 tot 64 zijn"
 }

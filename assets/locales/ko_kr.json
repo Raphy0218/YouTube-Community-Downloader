@@ -57,7 +57,7 @@
   "button.copy_path": "경로 복사",
   "thumbs.empty": "출력 폴더에 아직 이미지가 없습니다. 다운로드 후 \"새로 고침\"을 누르세요.",
   "thumbs.no_preview": "(미리보기 없음)",
-  "cli.usage": "YouTube Community Downloader v1.2.0\n채널별로 YouTube 커뮤니티 게시물 이미지를 일괄 다운로드합니다.\n\n사용법:\n  youtube-community-downloader            GUI 시작\n  youtube-community-downloader-cli [options] <channel...>\n\n옵션:\n  -o, --output <folder>     출력 폴더 (기본값: ./downloads)\n      --max-posts <count>   채널당 게시물 제한 (0 = 무제한, 기본값)\n      --all                 활성화된 등록 채널을 모두 처리\n      --resume              미완료 작업 이어서 하기 (작업 시작 시 형식 사용)\n      --image-format <fmt>  정지 이미지 형식: original/jpg/png/jxl/webp\n      --anim-format <fmt>   애니메이션 형식: original/gif/mp4/mov/webm\n      --quality <1-100>     JPG/WebP/JXL/동영상 품질 (기본값: 설정값 또는 92)\n      --ffmpeg <path>       ffmpeg 경로 (JXL/동영상용, 기본값: 자동 감지)\n                            생략하면 형식/품질/ffmpeg는 GUI 설정을 따릅니다\n      --lang <language>     표시 언어: system/ja_jp/en_us/zh_cn/ko_kr/... (48)\n  -h, --help                이 도움말 표시\n\n채널 (여러 개 지정 가능):\n  @handle / UC... / https://www.youtube.com/@handle 등\n\n환경 변수:\n  YTCD_COOKIE   선택 사항인 Cookie 헤더 문자열 (멤버 전용 게시물 등, 공개 게시물에는 불필요)\n",
+  "cli.usage": "YouTube Community Downloader v1.3.0\n채널별로 YouTube 커뮤니티 게시물 이미지를 일괄 다운로드합니다.\n\n사용법:\n  youtube-community-downloader            GUI 시작\n  youtube-community-downloader-cli [options] <channel...>\n\n옵션:\n  -o, --output <folder>     출력 폴더 (기본값: ./downloads)\n      --max-posts <count>   채널당 게시물 제한 (0 = 무제한, 기본값)\n      --parallel <1-64>     병렬 다운로드 수 1-64 (기본값: 설정값 또는 8)\n      --all                 활성화된 등록 채널을 모두 처리\n      --resume              미완료 작업 이어서 하기 (작업 시작 시 형식 사용)\n      --image-format <fmt>  정지 이미지 형식: original/jpg/png/jxl/webp\n      --anim-format <fmt>   애니메이션 형식: original/gif/mp4/mov/webm\n      --quality <1-100>     JPG/WebP/JXL/동영상 품질 (기본값: 설정값 또는 92)\n      --ffmpeg <path>       ffmpeg 경로 (JXL/동영상용, 기본값: 자동 감지)\n                            생략하면 형식/품질/ffmpeg는 GUI 설정을 따릅니다\n      --lang <language>     표시 언어: system/ja_jp/en_us/zh_cn/ko_kr/... (48)\n  -h, --help                이 도움말 표시\n\n채널 (여러 개 지정 가능):\n  @handle / UC... / https://www.youtube.com/@handle 등\n\n환경 변수:\n  YTCD_COOKIE   선택 사항인 Cookie 헤더 문자열 (멤버 전용 게시물 등, 공개 게시물에는 불필요)\n",
   "cli.err.output": "--output에는 폴더가 필요합니다",
   "cli.err.max_posts": "--max-posts에는 숫자가 필요합니다",
   "cli.err.image_format": "--image-format은 original/jpg/png/jxl/webp 중 하나여야 합니다",
@@ -96,5 +96,12 @@
   "main.input_title": "채널 입력",
   "main.output_title": "저장 위치와 형식",
   "button.open_settings": "Settings에서 변경",
-  "settings.display_title": "표시"
+  "settings.display_title": "표시",
+  "download.title": "다운로드",
+  "download.parallel": "병렬 다운로드 수:",
+  "download.parallel_note": "이미지 파일만 병렬로 가져옵니다. 게시물 열거는 직렬로 유지되므로 이 값을 올려도 열거 부하는 늘지 않습니다. 너무 큰 값은 서버에 부담을 줄 수 있습니다.",
+  "stats.active": "지금 {count}개 다운로드 중",
+  "channels.enabled": "사용",
+  "channels.fetching": "채널 정보를 가져오는 중…",
+  "cli.err.parallel": "--parallel은 1-64 사이의 숫자여야 합니다"
 }

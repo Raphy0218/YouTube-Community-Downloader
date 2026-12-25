@@ -12,6 +12,78 @@ use std::path::PathBuf;
 pub struct RegisteredChannel {
     pub input: String,
     pub enabled: bool,
+    /// ユーザー名（@handle。v1.3.0で追加、未取得は空）
+    #[serde(default)]
+    pub handle: String,
+    /// 表示名（v1.3.0で追加、未取得は空）
+    #[serde(default)]
+    pub display_name: String,
+    /// チャンネルID（UC…。ユーザー名ではないURLのID。v1.3.0で追加）
+    #[serde(default)]
+    pub channel_id: String,
+    /// アイコン（アバター）画像URL（v1.3.0で追加、未取得は空）
+    #[serde(default)]
+    pub avatar_url: String,
+    /// ヘッダー（バナー）画像URL（v1.3.0で追加、未取得は空）
+    #[serde(default)]
+    pub banner_url: String,
+}
+
+impl RegisteredChannel {
+    pub fn new(input: String) -> Self {
+        Self {
+            input,
+            enabled: true,
+            handle: String::new(),
+            display_name: String::new(),
+            channel_id: String::new(),
+            avatar_url: String::new(),
+            banner_url: String::new(),
+        }
+    }
+
+    /// チャンネル情報（表示名・ID・アイコン・ヘッダー）が取得済みか。
+    /// ヘッダーは無いチャンネルもあるため必須にしない。
+    pub fn has_profile(&self) -> bool {
+        !self.display_name.is_empty() && !self.channel_id.is_empty() && !self.avatar_url.is_empty()
+    }
+
+    /// 取得したプロフィールを反映する。空の項目は既存値を消さない。
+    pub fn apply_profile(&mut self, profile: &crate::ChannelProfile) {
+        if !profile.handle.is_empty() {
+            self.handle = profile.handle.clone();
+        }
+        if !profile.display_name.is_empty() {
+            self.display_name = profile.display_name.clone();
+        }
+        if !profile.channel_id.is_empty() {
+            self.channel_id = profile.channel_id.clone();
+        }
+        if !profile.avatar_url.is_empty() {
+            self.avatar_url = profile.avatar_url.clone();
+        }
+        if !profile.banner_url.is_empty() {
+            self.banner_url = profile.banner_url.clone();
+        }
+    }
+}
+
+/// 並列ダウンロード数の既定値（v1.3.0）。
+pub const DEFAULT_PARALLEL_DOWNLOADS: usize = 8;
+/// 並列ダウンロード数の上限（v1.3.0）。
+pub const MAX_PARALLEL_DOWNLOADS: usize = 64;
+
+pub fn default_parallel_downloads() -> usize {
+    DEFAULT_PARALLEL_DOWNLOADS
+}
+
+/// 並列ダウンロード数を 1〜=64 に丸める（0は既定値扱い）。
+pub fn normalize_parallel_downloads(value: usize) -> usize {
+    if value == 0 {
+        DEFAULT_PARALLEL_DOWNLOADS
+    } else {
+        value.min(MAX_PARALLEL_DOWNLOADS)
+    }
 }
 
 /// テーマ設定（v6で追加）。既定は従来表示に合わせたダーク。
@@ -24,7 +96,7 @@ pub enum ThemeSetting {
     Light,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Settings {
     #[serde(default)]
     pub output_dir: String,
@@ -46,6 +118,25 @@ pub struct Settings {
     /// アカウント名のメモ（v6で追加。Cookie自体は保存しない）
     #[serde(default)]
     pub account_name: String,
+    /// 画像ファイルの並列ダウンロード数（v1.3.0で追加。1〜64、既定8）
+    #[serde(default = "default_parallel_downloads")]
+    pub parallel_downloads: usize,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            output_dir: String::new(),
+            recent_output_dirs: Vec::new(),
+            channels: Vec::new(),
+            max_posts: 0,
+            formats: crate::format::FormatSettings::default(),
+            language: crate::i18n::LanguageSetting::default(),
+            theme: ThemeSetting::default(),
+            account_name: String::new(),
+            parallel_downloads: DEFAULT_PARALLEL_DOWNLOADS,
+        }
+    }
 }
 
 /// 途中だったチャンネルの再開情報。
@@ -99,6 +190,9 @@ pub struct JobProgress {
     /// ジョブ開始時の形式設定スナップショット（v2。再開時も同じ形式で続ける）
     #[serde(default)]
     pub formats: crate::format::FormatSettings,
+    /// ジョブ開始時の並列ダウンロード数（v1.3.0。再開時も同じ強度で続ける）
+    #[serde(default = "default_parallel_downloads")]
+    pub parallel_downloads: usize,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -201,10 +295,14 @@ mod tests {
         let mut state = PersistedState::default();
         state.settings.theme = ThemeSetting::Light;
         state.settings.account_name = "メイン".to_string();
-        state.settings.channels.push(RegisteredChannel {
-            input: "@YouTube".to_string(),
-            enabled: true,
-        });
+        let mut channel = RegisteredChannel::new("@YouTube".to_string());
+        channel.handle = "@YouTube".to_string();
+        channel.display_name = "YouTube".to_string();
+        channel.channel_id = "UCBR8-60-B28hp2BmDPdntcQ".to_string();
+        channel.avatar_url = "https://yt3.googleusercontent.com/avatar=s900".to_string();
+        channel.banner_url = "https://yt3.googleusercontent.com/banner=w2560".to_string();
+        state.settings.channels.push(channel);
+        state.settings.parallel_downloads = 16;
         state.job = Some(JobProgress {
             queue: vec!["@Android".to_string()],
             current: Some(CurrentChannel {
@@ -227,11 +325,20 @@ mod tests {
             max_posts: 0,
             output_dir: "/tmp/downloads".to_string(),
             formats: crate::format::FormatSettings::default(),
+            parallel_downloads: 16,
         });
         save_state_to(&path, &state).unwrap();
         let text = std::fs::read_to_string(&path).unwrap();
         let loaded: PersistedState = serde_json::from_str(&text).unwrap();
         assert_eq!(loaded.settings.channels[0].input, "@YouTube");
+        assert_eq!(loaded.settings.channels[0].handle, "@YouTube");
+        assert_eq!(loaded.settings.channels[0].display_name, "YouTube");
+        assert_eq!(
+            loaded.settings.channels[0].channel_id,
+            "UCBR8-60-B28hp2BmDPdntcQ"
+        );
+        assert!(loaded.settings.channels[0].has_profile());
+        assert_eq!(loaded.settings.parallel_downloads, 16);
         assert_eq!(loaded.settings.theme, ThemeSetting::Light);
         assert_eq!(loaded.settings.account_name, "メイン");
         let job = loaded.job.clone().unwrap();
@@ -273,6 +380,30 @@ mod tests {
         // v6: theme/account_name無しの旧state.jsonはダーク＋空メモ扱い
         assert_eq!(state.settings.theme, ThemeSetting::Dark);
         assert_eq!(state.settings.account_name, "");
+        // v1.3.0: プロフィール項目と並列数が無い旧state.jsonは
+        // 未取得（空）＋既定8並列として読める
+        assert_eq!(state.settings.channels[0].handle, "");
+        assert!(!state.settings.channels[0].has_profile());
+        assert_eq!(
+            state.settings.parallel_downloads,
+            DEFAULT_PARALLEL_DOWNLOADS
+        );
+        assert_eq!(
+            state.job.as_ref().unwrap().parallel_downloads,
+            DEFAULT_PARALLEL_DOWNLOADS
+        );
         assert!(state.job.is_some());
+    }
+
+    #[test]
+    fn parallel_downloads_normalization() {
+        assert_eq!(normalize_parallel_downloads(0), DEFAULT_PARALLEL_DOWNLOADS);
+        assert_eq!(normalize_parallel_downloads(1), 1);
+        assert_eq!(normalize_parallel_downloads(64), 64);
+        assert_eq!(normalize_parallel_downloads(1000), MAX_PARALLEL_DOWNLOADS);
+        assert_eq!(
+            Settings::default().parallel_downloads,
+            DEFAULT_PARALLEL_DOWNLOADS
+        );
     }
 }

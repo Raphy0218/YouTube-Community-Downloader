@@ -29,7 +29,7 @@
   "cli.err.quality": "--quality অবশ্যই 1 থেকে 100-এর মধ্যে একটি সংখ্যা হতে হবে",
   "cli.err.unknown_option": "অজানা অপশন: {option}",
   "cli.no_unfinished": "কোনো অসমাপ্ত কাজ নেই",
-  "cli.usage": "YouTube Community Downloader v1.2.0\nচ্যানেল অনুযায়ী সাজিয়ে YouTube কমিউনিটি পোস্টের ছবি একসঙ্গে ডাউনলোড করুন।\n\nব্যবহার:\n  youtube-community-downloader            GUI শুরু করুন\n  youtube-community-downloader-cli [options] <channel...>\n\nঅপশন:\n  -o, --output <folder>     আউটপুট ফোল্ডার (ডিফল্ট: ./downloads)\n      --max-posts <count>   প্রতি চ্যানেলে পোস্টের সীমা (0 = সীমাহীন, ডিফল্ট)\n      --all                 সক্রিয় নিবন্ধিত সব চ্যানেল প্রক্রিয়া করুন\n      --resume              অসমাপ্ত কাজ আবার শুরু করুন (কাজ শুরুর ফরম্যাট)\n      --image-format <fmt>  স্থির ছবির ফরম্যাট: original/jpg/png/jxl/webp\n      --anim-format <fmt>   অ্যানিমেশনের ফরম্যাট: original/gif/mp4/mov/webm\n      --quality <1-100>     JPG/WebP/JXL/ভিডিওর মান (ডিফল্ট: সেটিং বা 92)\n      --ffmpeg <path>       ffmpeg-এর পথ (JXL/ভিডিওর জন্য; ডিফল্ট: স্বয়ংক্রিয় শনাক্তকরণ)\n                            বাদ দিলে ফরম্যাট/মান/ffmpeg GUI সেটিং থেকে নেওয়া হয়\n      --lang <language>     প্রদর্শনের ভাষা: system/ja_jp/en_us/zh_cn/... (ডিফল্ট: GUI সেটিং বা সিস্টেম)\n  -h, --help                এই সাহায্য দেখান\n\nচ্যানেল (একাধিক দেওয়া যায়):\n  @handle / UC... (চ্যানেল ID) / https://www.youtube.com/@handle ইত্যাদি\n\nপরিবেশ:\n  YTCD_COOKIE   ঐচ্ছিক Cookie হেডার স্ট্রিং (সদস্যদের জন্য পোস্ট ইত্যাদি; প্রকাশ্য পোস্টের জন্য লাগে না)\n",
+  "cli.usage": "YouTube Community Downloader v1.3.0\nচ্যানেল অনুযায়ী সাজিয়ে YouTube কমিউনিটি পোস্টের ছবি একসঙ্গে ডাউনলোড করুন।\n\nব্যবহার:\n  youtube-community-downloader            GUI শুরু করুন\n  youtube-community-downloader-cli [options] <channel...>\n\nঅপশন:\n  -o, --output <folder>     আউটপুট ফোল্ডার (ডিফল্ট: ./downloads)\n      --max-posts <count>   প্রতি চ্যানেলে পোস্টের সীমা (0 = সীমাহীন, ডিফল্ট)\n      --parallel <1-64>     সমান্তরাল ডাউনলোড 1-64 (ডিফল্ট: সেটিং বা 8)\n      --all                 সক্রিয় নিবন্ধিত সব চ্যানেল প্রক্রিয়া করুন\n      --resume              অসমাপ্ত কাজ আবার শুরু করুন (কাজ শুরুর ফরম্যাট)\n      --image-format <fmt>  স্থির ছবির ফরম্যাট: original/jpg/png/jxl/webp\n      --anim-format <fmt>   অ্যানিমেশনের ফরম্যাট: original/gif/mp4/mov/webm\n      --quality <1-100>     JPG/WebP/JXL/ভিডিওর মান (ডিফল্ট: সেটিং বা 92)\n      --ffmpeg <path>       ffmpeg-এর পথ (JXL/ভিডিওর জন্য; ডিফল্ট: স্বয়ংক্রিয় শনাক্তকরণ)\n                            বাদ দিলে ফরম্যাট/মান/ffmpeg GUI সেটিং থেকে নেওয়া হয়\n      --lang <language>     প্রদর্শনের ভাষা: system/ja_jp/en_us/zh_cn/... (ডিফল্ট: GUI সেটিং বা সিস্টেম)\n  -h, --help                এই সাহায্য দেখান\n\nচ্যানেল (একাধিক দেওয়া যায়):\n  @handle / UC... (চ্যানেল ID) / https://www.youtube.com/@handle ইত্যাদি\n\nপরিবেশ:\n  YTCD_COOKIE   ঐচ্ছিক Cookie হেডার স্ট্রিং (সদস্যদের জন্য পোস্ট ইত্যাদি; প্রকাশ্য পোস্টের জন্য লাগে না)\n",
   "cookie.description": "সাধারণত লাগে না। শুধু প্রয়োজন হলে, YouTube-এ লগইন করা ব্রাউজার থেকে Cookie হেডার স্ট্রিংটি পেস্ট করুন। এটি শুধু মেমরিতে ব্যবহৃত হয় এবং কখনো সংরক্ষিত হয় না।",
   "cookie.show": "দেখান",
   "cookie.title": "লগইন কুকি (ঐচ্ছিক, সদস্যদের জন্য পোস্ট ইত্যাদির ক্ষেত্রে)",
@@ -96,5 +96,12 @@
   "main.input_title": "চ্যানেল ইনপুট",
   "main.output_title": "গন্তব্য ও ফরম্যাট",
   "button.open_settings": "Settings-এ পরিবর্তন",
-  "settings.display_title": "প্রদর্শন"
+  "settings.display_title": "প্রদর্শন",
+  "download.title": "ডাউনলোড",
+  "download.parallel": "সমান্তরাল ডাউনলোড:",
+  "download.parallel_note": "শুধুমাত্র ছবির ফাইল সমান্তরালে আনা হয়। পোস্ট তালিকা ক্রমিক থাকে, তাই এটি বাড়ালে তালিকার চাপ বাড়ে না। খুব বেশি মান সার্ভারে চাপ ফেলতে পারে।",
+  "stats.active": "এখন {count}টি ডাউনলোড হচ্ছে",
+  "channels.enabled": "সক্রিয়",
+  "channels.fetching": "চ্যানেলের তথ্য আনা হচ্ছে…",
+  "cli.err.parallel": "--parallel 1-64-এর সংখ্যা হতে হবে"
 }

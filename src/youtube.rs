@@ -34,10 +34,30 @@ pub struct PostImage {
     pub published_text: String,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct ChannelInfo {
     pub name: String,
     pub id: String,
+    /// ユーザー名（@handle。v1.3.0）
+    pub handle: String,
+    /// アイコン（アバター）画像URL（v1.3.0）
+    pub avatar_url: String,
+    /// ヘッダー（バナー）画像URL（v1.3.0）
+    pub banner_url: String,
+}
+
+impl ChannelInfo {
+    /// 登録チャンネル保存用のプロフィールへ変換する。
+    pub fn profile(&self, input: &str) -> crate::ChannelProfile {
+        crate::ChannelProfile {
+            input: input.to_string(),
+            handle: self.handle.clone(),
+            display_name: self.name.clone(),
+            channel_id: self.id.clone(),
+            avatar_url: self.avatar_url.clone(),
+            banner_url: self.banner_url.clone(),
+        }
+    }
 }
 
 pub fn build_client() -> Result<reqwest::blocking::Client, String> {
@@ -158,17 +178,208 @@ fn channel_info(data: &Value, input: &str) -> ChannelInfo {
     let meta = data
         .get("metadata")
         .and_then(|m| m.get("channelMetadataRenderer"));
+    let header = data.get("header").cloned().unwrap_or(Value::Null);
     let name = meta
         .and_then(|m| m.get("title"))
         .and_then(|v| v.as_str())
         .map(str::to_string)
+        .or_else(|| {
+            header
+                .get("pageHeaderRenderer")
+                .and_then(|h| h.get("pageTitle"))
+                .and_then(|v| v.as_str())
+                .map(str::to_string)
+        })
+        .or_else(|| find_first_string(&header, "title"))
         .unwrap_or_else(|| input.trim().to_string());
     let id = meta
         .and_then(|m| m.get("externalId"))
         .and_then(|v| v.as_str())
         .map(str::to_string)
         .unwrap_or_default();
-    ChannelInfo { name, id }
+    ChannelInfo {
+        name,
+        id,
+        handle: extract_handle(data, &header, meta),
+        avatar_url: extract_avatar_url(&header, meta),
+        banner_url: extract_banner_url(&header),
+    }
+}
+
+/// thumbnails / sources 配列から最大幅のURLを取り出す。
+fn best_image_url(images: Option<&Vec<Value>>) -> Option<String> {
+    let images = images?;
+    images
+        .iter()
+        .max_by_key(|t| t.get("width").and_then(|w| w.as_u64()).unwrap_or(0))
+        .and_then(|t| t.get("url"))
+        .and_then(|u| u.as_str())
+        .map(|u| {
+            if let Some(rest) = u.strip_prefix("//") {
+                format!("https://{rest}")
+            } else {
+                u.to_string()
+            }
+        })
+}
+
+fn thumbnails_of(value: Option<&Value>) -> Option<String> {
+    best_image_url(
+        value
+            .and_then(|v| v.get("thumbnails"))
+            .and_then(|t| t.as_array()),
+    )
+}
+
+fn sources_of(value: Option<&Value>) -> Option<String> {
+    best_image_url(
+        value
+            .and_then(|v| v.get("sources"))
+            .and_then(|t| t.as_array()),
+    )
+}
+
+/// ユーザー名（@handle）を取り出す。
+/// 優先順: metadataのownerUrls/vanityChannelUrl → ヘッダーの
+/// contentMetadataViewModel（@handle表示）→ 旧c4ヘッダーの
+/// channelHandleText → microformatのtwitterSiteHandle。
+fn extract_handle(data: &Value, header: &Value, meta: Option<&Value>) -> String {
+    if let Some(meta) = meta {
+        let mut urls: Vec<String> = Vec::new();
+        if let Some(owner_urls) = meta.get("ownerUrls").and_then(|v| v.as_array()) {
+            urls.extend(
+                owner_urls
+                    .iter()
+                    .filter_map(|v| v.as_str().map(str::to_string)),
+            );
+        }
+        if let Some(vanity) = meta.get("vanityChannelUrl").and_then(|v| v.as_str()) {
+            urls.push(vanity.to_string());
+        }
+        for url in &urls {
+            if let Some(pos) = url.find("/@") {
+                let handle: String = url[pos + 2..]
+                    .chars()
+                    .take_while(|c| !matches!(c, '/' | '?' | '#'))
+                    .collect();
+                if !handle.is_empty() {
+                    return format!("@{handle}");
+                }
+            }
+        }
+    }
+    // 新ヘッダー: contentMetadataViewModel の metadataParts 先頭が @handle
+    for vm in collect_by_key(header, "contentMetadataViewModel") {
+        if let Some(rows) = vm.get("metadataRows").and_then(|r| r.as_array()) {
+            for row in rows {
+                if let Some(parts) = row.get("metadataParts").and_then(|p| p.as_array()) {
+                    for part in parts {
+                        if let Some(content) = part
+                            .get("text")
+                            .and_then(|t| t.get("content"))
+                            .and_then(|c| c.as_str())
+                        {
+                            let content = content.trim();
+                            if content.starts_with('@') && !content.contains(char::is_whitespace) {
+                                return content.to_string();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    // 旧ヘッダー: channelHandleText（runs / simpleText）
+    for handle_text in collect_by_key(header, "channelHandleText") {
+        if let Some(runs) = handle_text.get("runs").and_then(|r| r.as_array()) {
+            let text: String = runs
+                .iter()
+                .filter_map(|r| r.get("text").and_then(|t| t.as_str()))
+                .collect();
+            let text = text.trim();
+            if text.starts_with('@') {
+                return text.to_string();
+            }
+        }
+        if let Some(s) = handle_text.get("simpleText").and_then(|v| v.as_str()) {
+            let s = s.trim();
+            if s.starts_with('@') {
+                return s.to_string();
+            }
+        }
+    }
+    if let Some(handle) = data
+        .get("microformat")
+        .and_then(|m| m.get("microformatDataRenderer"))
+        .and_then(|m| m.get("twitterSiteHandle"))
+        .and_then(|v| v.as_str())
+    {
+        let handle = handle.trim();
+        if handle.starts_with('@') {
+            return handle.to_string();
+        }
+    }
+    String::new()
+}
+
+/// アイコン（アバター）URL。metadataのavatar（最大900px）を優先し、
+/// 無ければヘッダーのdecoratedAvatarViewModel / 旧c4のavatarを使う。
+fn extract_avatar_url(header: &Value, meta: Option<&Value>) -> String {
+    if let Some(url) = thumbnails_of(meta.and_then(|m| m.get("avatar"))) {
+        return url;
+    }
+    for vm in collect_by_key(header, "avatarViewModel") {
+        if let Some(url) = sources_of(vm.get("image")) {
+            return url;
+        }
+    }
+    for c4 in collect_by_key(header, "c4TabbedHeaderRenderer") {
+        if let Some(url) = thumbnails_of(c4.get("avatar")) {
+            return url;
+        }
+    }
+    String::new()
+}
+
+/// ヘッダー（バナー）URL。新ヘッダーのimageBannerViewModelを優先し、
+/// 無ければ旧c4ヘッダーのbannerを使う。無いチャンネルは空文字。
+fn extract_banner_url(header: &Value) -> String {
+    for vm in collect_by_key(header, "imageBannerViewModel") {
+        if let Some(url) = sources_of(vm.get("image")) {
+            return url;
+        }
+    }
+    for c4 in collect_by_key(header, "c4TabbedHeaderRenderer") {
+        if let Some(url) = thumbnails_of(c4.get("banner")) {
+            return url;
+        }
+        if let Some(url) = thumbnails_of(c4.get("tvBanner")) {
+            return url;
+        }
+    }
+    String::new()
+}
+
+/// チャンネル情報だけを取得する（登録チャンネルの補完用、v1.3.0）。
+/// 投稿タブの有無に関わらず取れるよう、チャンネルのトップページを見る。
+pub fn fetch_channel_profile(
+    input: &str,
+    cookie: Option<&str>,
+) -> Result<crate::ChannelProfile, String> {
+    let posts_url = channel_posts_url(input)?;
+    let home_url = posts_url
+        .strip_suffix("/posts")
+        .unwrap_or(&posts_url)
+        .to_string();
+    let client = build_client()?;
+    let html = fetch_text(&client, &home_url, cookie)?;
+    let data =
+        extract_initial_data(&html).ok_or_else(|| "ytInitialDataが見つかりません".to_string())?;
+    let info = channel_info(&data, input);
+    if info.id.is_empty() && info.handle.is_empty() {
+        return Err(format!("チャンネル情報を取得できませんでした: {input}"));
+    }
+    Ok(info.profile(input))
 }
 
 /// 選択中タブが投稿タブかどうか（URLが /posts か /community で終わるか）。
@@ -336,7 +547,18 @@ impl ChannelSession {
         emit: &dyn Fn(Event),
     ) -> Result<Self, String> {
         let mut session = Self::open(client, input, cookie, emit)?;
+        // 名前・IDは状態側を正とし、プロフィール項目は取得した方を使う
+        let fetched = session.info.clone();
         session.info = info;
+        if session.info.handle.is_empty() {
+            session.info.handle = fetched.handle;
+        }
+        if session.info.avatar_url.is_empty() {
+            session.info.avatar_url = fetched.avatar_url;
+        }
+        if session.info.banner_url.is_empty() {
+            session.info.banner_url = fetched.banner_url;
+        }
         session.first_page = None;
         Ok(session)
     }
@@ -463,6 +685,88 @@ mod tests {
         // 重複は除外
         extract_post_images(&thread, &mut out, &mut seen);
         assert_eq!(out.len(), 2);
+    }
+
+    #[test]
+    fn extract_profile_from_page_header() {
+        // 現在のYouTubeチャンネルページ形式（pageHeaderViewModel）
+        let data = serde_json::json!({
+            "metadata": {"channelMetadataRenderer": {
+                "title": "YouTube",
+                "externalId": "UCBR8-60-B28hp2BmDPdntcQ",
+                "ownerUrls": ["http://www.youtube.com/@YouTube"],
+                "avatar": {"thumbnails": [
+                    {"url": "https://yt3.googleusercontent.com/ava=s900-c-k", "width": 900, "height": 900}
+                ]}
+            }},
+            "header": {"pageHeaderRenderer": {
+                "pageTitle": "YouTube",
+                "content": {"pageHeaderViewModel": {
+                    "image": {"decoratedAvatarViewModel": {"avatar": {"avatarViewModel": {
+                        "image": {"sources": [
+                            {"url": "https://yt3.googleusercontent.com/ava=s72-c-k", "width": 72},
+                            {"url": "https://yt3.googleusercontent.com/ava=s160-c-k", "width": 160}
+                        ]}
+                    }}}},
+                    "metadata": {"contentMetadataViewModel": {"metadataRows": [
+                        {"metadataParts": [{"text": {"content": "@YouTube"}}]}
+                    ]}},
+                    "banner": {"imageBannerViewModel": {"image": {"sources": [
+                        {"url": "https://yt3.googleusercontent.com/ban=w1060-fcrop64", "width": 1060},
+                        {"url": "https://yt3.googleusercontent.com/ban=w2560-fcrop64", "width": 2560}
+                    ]}}}
+                }}
+            }}
+        });
+        let info = channel_info(&data, "@YouTube");
+        assert_eq!(info.name, "YouTube");
+        assert_eq!(info.id, "UCBR8-60-B28hp2BmDPdntcQ");
+        assert_eq!(info.handle, "@YouTube");
+        // アイコンはmetadataの最大サイズを優先
+        assert_eq!(
+            info.avatar_url,
+            "https://yt3.googleusercontent.com/ava=s900-c-k"
+        );
+        // ヘッダーは最大幅
+        assert_eq!(
+            info.banner_url,
+            "https://yt3.googleusercontent.com/ban=w2560-fcrop64"
+        );
+        let profile = info.profile("@YouTube");
+        assert_eq!(profile.display_name, "YouTube");
+        assert_eq!(profile.channel_id, "UCBR8-60-B28hp2BmDPdntcQ");
+    }
+
+    #[test]
+    fn extract_profile_from_legacy_c4_header() {
+        // 旧形式（c4TabbedHeaderRenderer）でも取れること
+        let data = serde_json::json!({
+            "metadata": {"channelMetadataRenderer": {
+                "title": "Android",
+                "externalId": "UCMMZF_8u6HkZ8-1x9K4qQVQ"
+            }},
+            "header": {"c4TabbedHeaderRenderer": {
+                "title": "Android",
+                "channelHandleText": {"runs": [{"text": "@Android"}]},
+                "avatar": {"thumbnails": [
+                    {"url": "//yt3.googleusercontent.com/ava=s88-c-k", "width": 88}
+                ]},
+                "banner": {"thumbnails": [
+                    {"url": "https://yt3.googleusercontent.com/ban=w1280", "width": 1280}
+                ]}
+            }}
+        });
+        let info = channel_info(&data, "UCMMZF_8u6HkZ8-1x9K4qQVQ");
+        assert_eq!(info.name, "Android");
+        assert_eq!(info.handle, "@Android");
+        assert_eq!(
+            info.avatar_url,
+            "https://yt3.googleusercontent.com/ava=s88-c-k"
+        );
+        assert_eq!(
+            info.banner_url,
+            "https://yt3.googleusercontent.com/ban=w1280"
+        );
     }
 
     #[test]

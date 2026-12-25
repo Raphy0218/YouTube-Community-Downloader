@@ -11,11 +11,11 @@ Developer: Muse AI
 
 ## ダウンロード / Download
 
-配布ZIP（`YouTube-Community-Downloader-v1.2.0.zip`、GUI/CLI exe・README・LICENSE・locales入り）は、以下のいずれかから入手できます。
+配布ZIP（`YouTube-Community-Downloader-v1.3.0.zip`、GUI/CLI exe・README・LICENSE・locales入り）は、以下のいずれかから入手できます。
 
-The distribution ZIP (`YouTube-Community-Downloader-v1.2.0.zip`, containing the GUI/CLI executables, README, LICENSE, and locales) is available from any of the following:
+The distribution ZIP (`YouTube-Community-Downloader-v1.3.0.zip`, containing the GUI/CLI executables, README, LICENSE, and locales) is available from any of the following:
 
-- GitHub Release: https://github.com/Raphy0218/YouTube-Community-Downloader/releases/tag/v1.2.0
+- GitHub Release: https://github.com/Raphy0218/YouTube-Community-Downloader/releases/tag/v1.3.0
 - Hugging Face: https://huggingface.co/Raphy0218/YouTube-Community-Downloader
 - Ko-fi: https://ko-fi.com/s/5a23b24449
 
@@ -26,6 +26,11 @@ The distribution ZIP (`YouTube-Community-Downloader-v1.2.0.zip`, containing the 
 - 重複排除（画像URL・既存ファイル・SHA-256の3段）で、再実行時は新しい投稿だけ差分取得
 - チャンネルごとのフォルダ分け（画像2枚以上の投稿は投稿フォルダ、1枚だけの投稿はチャンネルフォルダ直下）、`posts.csv` / `posts.json` への投稿情報保存
 - 登録チャンネルの一括巡回、途中終了・PC再起動後の再開機能
+- 強度を調節できる並列ダウンロード（画像ファイルのみ1〜64並列、既定8。
+  投稿の列挙は直列のまま）
+- ユーザー名を入れてダウンロードすると登録チャンネルに追加され、
+  ユーザー名・表示名・チャンネルID・アイコン・ヘッダーを取得して
+  ブロック表示（ウィンドウ幅で横並び数が変わるグリッド）
 - GUIサムネイル一覧、保存形式の選択（静止画: JPG/PNG/JXL/WebP、アニメーション: GIF/MP4/MOV/WebM）
 - 48言語対応（System language自動判定、言語ファイル編集可）、ダーク／ライトテーマ
 - 公開投稿はログイン不要。メンバー限定投稿用に任意のCookie欄（メモリ内のみ・保存なし）
@@ -202,13 +207,17 @@ Cookieはメモリ内でのみ使用し、ファイルには保存しません
 youtube-community-downloader-cli.exe -o downloads @handle1 @handle2
 youtube-community-downloader-cli.exe --max-posts 50 UCxxxxxxxx
 youtube-community-downloader-cli.exe --image-format jpg --anim-format mp4 --quality 90 @handle
+youtube-community-downloader-cli.exe --parallel 16 @handle
 youtube-community-downloader-cli.exe --lang en_us --help
 ```
 
 形式系フラグ: `--image-format original|jpg|png|jxl|webp`、
 `--anim-format original|gif|mp4|mov|webm`、`--quality 1-100`、`--ffmpeg <パス>`。
+並列ダウンロード数は `--parallel 1-64` で指定できます
+（画像ファイルのみ並列、投稿の列挙は直列のまま）。
 未指定の項目はGUIで保存した設定を引き継ぎます。
-`--resume` はジョブ開始時の形式設定で再開します。
+`--resume` はジョブ開始時の形式設定で再開します
+（`--parallel` を付けた場合は並列数だけ差し替えます）。
 
 環境変数 `YTCD_COOKIE` でCookieを渡すこともできます。
 
@@ -216,6 +225,17 @@ youtube-community-downloader-cli.exe --lang en_us --help
 
 - **登録チャンネル**: よく使うチャンネルを登録し、チェックが有効なものを
   「登録チャンネルを一括実行」でまとめて処理できます。登録は保存されます。
+  メイン画面でユーザー名を入れてダウンロードを押すと、そのチャンネルが
+  登録チャンネルに追加され、ユーザー名（@handle）・表示名・
+  チャンネルID（UC…）・アイコン・ヘッダーが取得されます。
+  登録チャンネル画面では縦長のほぼ正方形のブロックで表示され、
+  ウィンドウ幅に応じて横並び数が変わります。
+  情報が未取得の既存登録は、次回ダウンロード／一括実行時や
+  登録チャンネル画面の表示時に補完取得されます。
+- **並列ダウンロード**: Settingsの「並列ダウンロード数」（1〜64、既定8）で
+  画像ファイルの同時取得数を調節できます。投稿の列挙
+  （continuation取得）は直列のままなので、数を上げても列挙側の
+  負荷は増えません。進捗表示に同時ダウンロード中の件数が出ます。
 - **再開機能**: 処理の進捗（途中だったチャンネル・continuation位置・
   取得済み画像）は自動で保存されます。PCを再起動しても、起動時に
   「続きから再開」ボタンから続きを取得できます。
@@ -262,6 +282,35 @@ cargo build --release
 （取得元の詳細は下記「変更履歴」の Github v1 の項を参照）。
 
 ## 変更履歴
+
+### v1.3.0の変更点
+
+- 強度を調節できる並列ダウンロードを追加しました。
+  Settingsの「並列ダウンロード数」（スライダー、1〜64、既定8）で
+  画像ファイルの同時取得数を調節できます。投稿の列挙
+  （continuation取得）は従来どおり直列で、ファイル取得の並列と
+  列挙のペースは分離しています（並列数を上げても列挙側の負荷は
+  増えません）。429/403時の待機リトライ、キャンセル・再開の
+  挙動は従来どおりです。進捗表示に同時ダウンロード中の件数が
+  出ます。CLIにも `--parallel <1-64>` を追加しました。
+- ユーザー名を入れてダウンロードを押すと、そのチャンネルが
+  登録チャンネルに追加され、ユーザー名（@handle）・表示名・
+  チャンネルID（UC…、ユーザー名ではないURLのID）・アイコン・
+  ヘッダーを取得して保存するようになりました。
+  情報が未取得の既存登録は、次回ダウンロード／一括実行時や
+  登録チャンネル画面の表示時に補完取得されます
+  （取得失敗時は既存表示のまま壊れません）。
+- 登録チャンネル画面をブロック表示にしました。縦長のほぼ正方形の
+  ブロック（ヘッダー画像・アイコン・表示名・ユーザー名・
+  ユーザーID入り）を、ウィンドウサイズに応じて横並び数が変わる
+  グリッドで表示します。有効なチャンネルは赤枠で示され、
+  有効/無効の切替・削除・追加・一括実行は従来どおり使えます。
+  アイコン／ヘッダーは遅延読み込み＋キャッシュで、
+  読み込み失敗時はプレースホルダ表示になります。
+- 新規UI文言7キーを48言語すべてに追加しました（全105キー）。
+- 移行: 設定・登録チャンネル・未完了ジョブは
+  `%APPDATA%\YouTubeCommunityDownloader\state.json` をそのまま
+  引き継げます（新項目は既定値で補完されます）。
 
 ### v1.2.0の変更点
 

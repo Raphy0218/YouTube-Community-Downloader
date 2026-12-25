@@ -29,7 +29,7 @@
   "cli.err.quality": "--quality doit être un nombre de 1 à 100",
   "cli.err.unknown_option": "Option inconnue : {option}",
   "cli.no_unfinished": "Aucune tâche inachevée",
-  "cli.usage": "YouTube Community Downloader v1.2.0\nTéléchargez en lot les images des publications de communauté YouTube, classées par chaîne.\n\nUsage :\n  youtube-community-downloader            Démarrer l'interface graphique\n  youtube-community-downloader-cli [options] <channel...>\n\nOptions :\n  -o, --output <folder>     Dossier de sortie (par défaut : ./downloads)\n      --max-posts <count>   Limite de publications par chaîne (0 = illimité, par défaut)\n      --all                 Traiter toutes les chaînes enregistrées activées\n      --resume              Reprendre la tâche inachevée (formats du début de la tâche)\n      --image-format <fmt>  Format d'image fixe : original/jpg/png/jxl/webp\n      --anim-format <fmt>   Format d'animation : original/gif/mp4/mov/webm\n      --quality <1-100>     Qualité pour JPG/WebP/JXL/vidéo (par défaut : réglage ou 92)\n      --ffmpeg <path>       Chemin de ffmpeg (pour JXL/vidéo ; par défaut : détection automatique)\n                            Format/qualité/ffmpeg héritent des réglages de l'interface si omis\n      --lang <language>     Langue d'affichage : system/ja_jp/en_us/zh_cn/... (par défaut : réglage de l'interface ou système)\n  -h, --help                Afficher cette aide\n\nChaînes (plusieurs autorisées) :\n  @handle / UC... (ID de chaîne) / https://www.youtube.com/@handle etc.\n\nEnvironnement :\n  YTCD_COOKIE   Chaîne d'en-tête Cookie facultative (publications réservées aux membres, etc. ; inutile pour les publications publiques)\n",
+  "cli.usage": "YouTube Community Downloader v1.3.0\nTéléchargez en lot les images des publications de communauté YouTube, classées par chaîne.\n\nUsage :\n  youtube-community-downloader            Démarrer l'interface graphique\n  youtube-community-downloader-cli [options] <channel...>\n\nOptions :\n  -o, --output <folder>     Dossier de sortie (par défaut : ./downloads)\n      --max-posts <count>   Limite de publications par chaîne (0 = illimité, par défaut)\n      --parallel <1-64>     Téléchargements en parallèle 1-64 (défaut : réglage ou 8)\n      --all                 Traiter toutes les chaînes enregistrées activées\n      --resume              Reprendre la tâche inachevée (formats du début de la tâche)\n      --image-format <fmt>  Format d'image fixe : original/jpg/png/jxl/webp\n      --anim-format <fmt>   Format d'animation : original/gif/mp4/mov/webm\n      --quality <1-100>     Qualité pour JPG/WebP/JXL/vidéo (par défaut : réglage ou 92)\n      --ffmpeg <path>       Chemin de ffmpeg (pour JXL/vidéo ; par défaut : détection automatique)\n                            Format/qualité/ffmpeg héritent des réglages de l'interface si omis\n      --lang <language>     Langue d'affichage : system/ja_jp/en_us/zh_cn/... (par défaut : réglage de l'interface ou système)\n  -h, --help                Afficher cette aide\n\nChaînes (plusieurs autorisées) :\n  @handle / UC... (ID de chaîne) / https://www.youtube.com/@handle etc.\n\nEnvironnement :\n  YTCD_COOKIE   Chaîne d'en-tête Cookie facultative (publications réservées aux membres, etc. ; inutile pour les publications publiques)\n",
   "cookie.description": "En général inutile. Seulement si nécessaire, collez la chaîne d'en-tête Cookie d'un navigateur connecté à YouTube. Elle n'est utilisée qu'en mémoire et n'est jamais enregistrée.",
   "cookie.show": "Afficher",
   "cookie.title": "Cookie de connexion (facultatif, pour les publications réservées aux membres, etc.)",
@@ -96,5 +96,12 @@
   "main.input_title": "Saisie de chaîne",
   "main.output_title": "Destination et format",
   "button.open_settings": "Modifier dans Settings",
-  "settings.display_title": "Affichage"
+  "settings.display_title": "Affichage",
+  "download.title": "Téléchargement",
+  "download.parallel": "Téléchargements en parallèle :",
+  "download.parallel_note": "Seuls les fichiers image sont récupérés en parallèle. L’énumération des publications reste en série, donc augmenter cette valeur n’ajoute pas de charge d’énumération. Des valeurs très élevées peuvent charger le serveur.",
+  "stats.active": "{count} en cours de téléchargement",
+  "channels.enabled": "Activé",
+  "channels.fetching": "Récupération des infos de la chaîne…",
+  "cli.err.parallel": "--parallel doit être un nombre de 1 à 64"
 }

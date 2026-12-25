@@ -57,7 +57,7 @@
   "button.copy_path": "Sao chép đường dẫn",
   "thumbs.empty": "Chưa có hình ảnh trong thư mục đầu ra. Nhấn \"Tải lại\" sau khi tải xuống.",
   "thumbs.no_preview": "(không có bản xem trước)",
-  "cli.usage": "YouTube Community Downloader v1.2.0\nTải hàng loạt hình ảnh bài đăng cộng đồng YouTube, sắp xếp theo kênh.\n\nCách dùng:\n  youtube-community-downloader            Khởi động GUI\n  youtube-community-downloader-cli [tùy chọn] <kênh...>\n\nTùy chọn:\n  -o, --output <thư mục>    Thư mục đầu ra (mặc định: ./downloads)\n      --max-posts <số>      Giới hạn bài đăng mỗi kênh (0 = không giới hạn, mặc định)\n      --all                 Xử lý tất cả kênh đã đăng ký đang bật\n      --resume              Tiếp tục công việc chưa hoàn thành (định dạng lúc bắt đầu)\n      --image-format <fmt>  Định dạng ảnh tĩnh: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Định dạng ảnh động: original/gif/mp4/mov/webm\n      --quality <1-100>     Chất lượng JPG/WebP/JXL/video (mặc định: cài đặt hoặc 92)\n      --ffmpeg <đường dẫn>  Đường dẫn ffmpeg (cho JXL/video; mặc định: tự động phát hiện)\n                            Định dạng/chất lượng/ffmpeg kế thừa cài đặt GUI nếu bỏ qua\n      --lang <ngôn ngữ>     Ngôn ngữ hiển thị: system/ja_jp/en_us/zh_cn/... (mặc định: cài đặt GUI hoặc system)\n  -h, --help                Hiện trợ giúp này\n\nKênh (cho phép nhiều kênh):\n  @handle / UC... (ID kênh) / https://www.youtube.com/@handle v.v.\n\nMôi trường:\n  YTCD_COOKIE   Chuỗi tiêu đề Cookie tùy chọn (bài đăng chỉ dành cho thành viên v.v.; không cần cho bài đăng công khai)\n",
+  "cli.usage": "YouTube Community Downloader v1.3.0\nTải hàng loạt hình ảnh bài đăng cộng đồng YouTube, sắp xếp theo kênh.\n\nCách dùng:\n  youtube-community-downloader            Khởi động GUI\n  youtube-community-downloader-cli [tùy chọn] <kênh...>\n\nTùy chọn:\n  -o, --output <thư mục>    Thư mục đầu ra (mặc định: ./downloads)\n      --max-posts <số>      Giới hạn bài đăng mỗi kênh (0 = không giới hạn, mặc định)\n      --parallel <1-64>     Tải xuống song song 1-64 (mặc định: cài đặt hoặc 8)\n      --all                 Xử lý tất cả kênh đã đăng ký đang bật\n      --resume              Tiếp tục công việc chưa hoàn thành (định dạng lúc bắt đầu)\n      --image-format <fmt>  Định dạng ảnh tĩnh: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Định dạng ảnh động: original/gif/mp4/mov/webm\n      --quality <1-100>     Chất lượng JPG/WebP/JXL/video (mặc định: cài đặt hoặc 92)\n      --ffmpeg <đường dẫn>  Đường dẫn ffmpeg (cho JXL/video; mặc định: tự động phát hiện)\n                            Định dạng/chất lượng/ffmpeg kế thừa cài đặt GUI nếu bỏ qua\n      --lang <ngôn ngữ>     Ngôn ngữ hiển thị: system/ja_jp/en_us/zh_cn/... (mặc định: cài đặt GUI hoặc system)\n  -h, --help                Hiện trợ giúp này\n\nKênh (cho phép nhiều kênh):\n  @handle / UC... (ID kênh) / https://www.youtube.com/@handle v.v.\n\nMôi trường:\n  YTCD_COOKIE   Chuỗi tiêu đề Cookie tùy chọn (bài đăng chỉ dành cho thành viên v.v.; không cần cho bài đăng công khai)\n",
   "cli.err.output": "--output cần một thư mục",
   "cli.err.max_posts": "--max-posts cần một số",
   "cli.err.image_format": "--image-format phải là một trong original/jpg/png/jxl/webp",
@@ -96,5 +96,12 @@
   "main.input_title": "Nhập kênh",
   "main.output_title": "Đích và định dạng",
   "button.open_settings": "Thay đổi trong Settings",
-  "settings.display_title": "Hiển thị"
+  "settings.display_title": "Hiển thị",
+  "download.title": "Tải xuống",
+  "download.parallel": "Tải xuống song song:",
+  "download.parallel_note": "Chỉ các tệp hình ảnh được tải song song. Việc liệt kê bài đăng vẫn tuần tự, nên tăng giá trị này không làm tăng tải liệt kê. Giá trị quá cao có thể gây nặng cho máy chủ.",
+  "stats.active": "Đang tải {count} tệp",
+  "channels.enabled": "Đã bật",
+  "channels.fetching": "Đang lấy thông tin kênh…",
+  "cli.err.parallel": "--parallel phải là số từ 1 đến 64"
 }

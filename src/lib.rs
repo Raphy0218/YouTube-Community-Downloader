@@ -19,6 +19,27 @@ pub struct Stats {
     pub downloaded: usize,
     pub skipped: usize,
     pub failed: usize,
+    /// 現在同時にダウンロード中の件数（v1.3.0の並列ダウンロード）
+    pub active_downloads: usize,
+}
+
+/// チャンネルのプロフィール情報（v1.3.0）。
+/// 登録チャンネルのブロック表示（アイコン・ヘッダー・表示名・
+/// ユーザー名・ユーザーID）に使う。取得できなかった項目は空文字。
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ChannelProfile {
+    /// 元の入力（@handle / URL / UC…）。登録チャンネルとの対応付け用
+    pub input: String,
+    /// ユーザー名（@handle）
+    pub handle: String,
+    /// 表示名
+    pub display_name: String,
+    /// チャンネルID（UC…）
+    pub channel_id: String,
+    /// アイコン（アバター）画像URL
+    pub avatar_url: String,
+    /// ヘッダー（バナー）画像URL
+    pub banner_url: String,
 }
 
 /// ワーカースレッドからGUI/CLIへ送るイベント。
@@ -26,7 +47,12 @@ pub struct Stats {
 pub enum Event {
     Log(String),
     Progress(Stats),
-    Finished { ok: bool, message: String },
+    /// チャンネル情報を取得できた（登録チャンネル表示の更新用）
+    ChannelProfile(ChannelProfile),
+    Finished {
+        ok: bool,
+        message: String,
+    },
 }
 
 #[derive(Debug, Clone)]
@@ -40,6 +66,8 @@ pub struct JobConfig {
     pub max_posts: usize,
     /// 保存形式設定（v2）
     pub formats: crate::format::FormatSettings,
+    /// 画像ファイルの並列ダウンロード数（v1.3.0。1〜64）
+    pub parallel_downloads: usize,
 }
 
 /// 初期保存先（相対指定）。表示・設定保存はこの文字列のままにし、

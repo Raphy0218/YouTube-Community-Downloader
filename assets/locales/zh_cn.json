@@ -57,7 +57,7 @@
   "button.copy_path": "复制路径",
   "thumbs.empty": "输出文件夹中还没有图片。下载后请按“重新加载”。",
   "thumbs.no_preview": "（无预览）",
-  "cli.usage": "YouTube Community Downloader v1.2.0\n按频道批量下载 YouTube 社区帖子图片。\n\n用法：\n  youtube-community-downloader            启动 GUI\n  youtube-community-downloader-cli [options] <channel...>\n\n选项：\n  -o, --output <folder>     输出文件夹（默认：./downloads）\n      --max-posts <count>   每个频道的帖子上限（0 = 无限制，默认）\n      --all                 处理全部已启用的已注册频道\n      --resume              继续未完成的任务（使用任务开始时的格式）\n      --image-format <fmt>  静态图片格式: original/jpg/png/jxl/webp\n      --anim-format <fmt>   动画格式: original/gif/mp4/mov/webm\n      --quality <1-100>     JPG/WebP/JXL/视频的质量（默认：设置值或 92）\n      --ffmpeg <path>       ffmpeg 路径（用于 JXL/视频；默认：自动检测）\n                            若省略，格式/质量/ffmpeg 将继承 GUI 设置\n      --lang <language>     显示语言: system/ja_jp/en_us/zh_cn/ko_kr/... (48)\n  -h, --help                显示此帮助\n\n频道（可指定多个）：\n  @handle / UC... / https://www.youtube.com/@handle 等\n\n环境变量：\n  YTCD_COOKIE   可选的 Cookie 请求头字符串（会员专属帖子等；公开帖子不需要）\n",
+  "cli.usage": "YouTube Community Downloader v1.3.0\n按频道批量下载 YouTube 社区帖子图片。\n\n用法：\n  youtube-community-downloader            启动 GUI\n  youtube-community-downloader-cli [options] <channel...>\n\n选项：\n  -o, --output <folder>     输出文件夹（默认：./downloads）\n      --max-posts <count>   每个频道的帖子上限（0 = 无限制，默认）\n      --parallel <1-64>     并行下载数 1-64（默认: 设置值或 8）\n      --all                 处理全部已启用的已注册频道\n      --resume              继续未完成的任务（使用任务开始时的格式）\n      --image-format <fmt>  静态图片格式: original/jpg/png/jxl/webp\n      --anim-format <fmt>   动画格式: original/gif/mp4/mov/webm\n      --quality <1-100>     JPG/WebP/JXL/视频的质量（默认：设置值或 92）\n      --ffmpeg <path>       ffmpeg 路径（用于 JXL/视频；默认：自动检测）\n                            若省略，格式/质量/ffmpeg 将继承 GUI 设置\n      --lang <language>     显示语言: system/ja_jp/en_us/zh_cn/ko_kr/... (48)\n  -h, --help                显示此帮助\n\n频道（可指定多个）：\n  @handle / UC... / https://www.youtube.com/@handle 等\n\n环境变量：\n  YTCD_COOKIE   可选的 Cookie 请求头字符串（会员专属帖子等；公开帖子不需要）\n",
   "cli.err.output": "--output 需要指定文件夹",
   "cli.err.max_posts": "--max-posts 需要指定数字",
   "cli.err.image_format": "--image-format 必须是 original/jpg/png/jxl/webp 之一",
@@ -96,5 +96,12 @@
   "main.input_title": "频道输入",
   "main.output_title": "保存位置与格式",
   "button.open_settings": "在 Settings 中更改",
-  "settings.display_title": "显示"
+  "settings.display_title": "显示",
+  "download.title": "下载",
+  "download.parallel": "并行下载数:",
+  "download.parallel_note": "仅并行获取图片文件。帖子枚举仍为串行，提高此数值不会增加枚举负载。数值过大可能给服务器带来负担。",
+  "stats.active": "正在同时下载 {count} 个",
+  "channels.enabled": "启用",
+  "channels.fetching": "正在获取频道信息…",
+  "cli.err.parallel": "--parallel 必须是 1-64 的数字"
 }

@@ -57,7 +57,7 @@
   "button.copy_path": "نسخ المسار",
   "thumbs.empty": "لا توجد صور في مجلد الإخراج بعد. اضغط \"إعادة التحميل\" بعد التنزيل.",
   "thumbs.no_preview": "(لا توجد معاينة)",
-  "cli.usage": "YouTube Community Downloader v1.2.0\nنزّل صور منشورات مجتمع YouTube دفعة واحدة، مرتبة حسب القناة.\n\nالاستخدام:\n  youtube-community-downloader            بدء واجهة المستخدم الرسومية\n  youtube-community-downloader-cli [options] <channel...>\n\nالخيارات:\n  -o, --output <folder>     مجلد الإخراج (الافتراضي: ./downloads)\n      --max-posts <count>   حد المنشورات لكل قناة (0 = بلا حد، افتراضي)\n      --all                 معالجة جميع القنوات المسجلة المفعلة\n      --resume              استئناف المهمة غير المكتملة (تنسيقات بدء المهمة)\n      --image-format <fmt>  تنسيق الصورة الثابتة: original/jpg/png/jxl/webp\n      --anim-format <fmt>   تنسيق الرسوم المتحركة: original/gif/mp4/mov/webm\n      --quality <1-100>     جودة JPG/WebP/JXL/الفيديو (الافتراضية: الإعداد أو 92)\n      --ffmpeg <path>       مسار ffmpeg (لـ JXL/الفيديو؛ الافتراضي: اكتشاف تلقائي)\n                            إذا حُذفت، ترث التنسيق/الجودة/ffmpeg إعدادات واجهة المستخدم\n      --lang <language>     لغة العرض: system/ja_jp/en_us/zh_cn/ko_kr/... (48)\n  -h, --help                عرض هذه المساعدة\n\nالقنوات (يُسمح بعدة):\n  @handle / UC... / https://www.youtube.com/@handle إلخ\n\nالبيئة:\n  YTCD_COOKIE   سلسلة ترويسة Cookie اختيارية (منشورات الأعضاء فقط وغيرها؛ غير مطلوبة للمنشورات العامة)\n",
+  "cli.usage": "YouTube Community Downloader v1.3.0\nنزّل صور منشورات مجتمع YouTube دفعة واحدة، مرتبة حسب القناة.\n\nالاستخدام:\n  youtube-community-downloader            بدء واجهة المستخدم الرسومية\n  youtube-community-downloader-cli [options] <channel...>\n\nالخيارات:\n  -o, --output <folder>     مجلد الإخراج (الافتراضي: ./downloads)\n      --max-posts <count>   حد المنشورات لكل قناة (0 = بلا حد، افتراضي)\n      --parallel <1-64>     التنزيلات المتوازية 1-64 (الافتراضي: الإعداد أو 8)\n      --all                 معالجة جميع القنوات المسجلة المفعلة\n      --resume              استئناف المهمة غير المكتملة (تنسيقات بدء المهمة)\n      --image-format <fmt>  تنسيق الصورة الثابتة: original/jpg/png/jxl/webp\n      --anim-format <fmt>   تنسيق الرسوم المتحركة: original/gif/mp4/mov/webm\n      --quality <1-100>     جودة JPG/WebP/JXL/الفيديو (الافتراضية: الإعداد أو 92)\n      --ffmpeg <path>       مسار ffmpeg (لـ JXL/الفيديو؛ الافتراضي: اكتشاف تلقائي)\n                            إذا حُذفت، ترث التنسيق/الجودة/ffmpeg إعدادات واجهة المستخدم\n      --lang <language>     لغة العرض: system/ja_jp/en_us/zh_cn/ko_kr/... (48)\n  -h, --help                عرض هذه المساعدة\n\nالقنوات (يُسمح بعدة):\n  @handle / UC... / https://www.youtube.com/@handle إلخ\n\nالبيئة:\n  YTCD_COOKIE   سلسلة ترويسة Cookie اختيارية (منشورات الأعضاء فقط وغيرها؛ غير مطلوبة للمنشورات العامة)\n",
   "cli.err.output": "يتطلب --output مجلدًا",
   "cli.err.max_posts": "يتطلب --max-posts رقمًا",
   "cli.err.image_format": "يجب أن يكون --image-format أحد original/jpg/png/jxl/webp",
@@ -96,5 +96,12 @@
   "main.input_title": "إدخال القناة",
   "main.output_title": "الوجهة والتنسيق",
   "button.open_settings": "التغيير في Settings",
-  "settings.display_title": "العرض"
+  "settings.display_title": "العرض",
+  "download.title": "التنزيل",
+  "download.parallel": "التنزيلات المتوازية:",
+  "download.parallel_note": "يتم جلب ملفات الصور فقط بالتوازي. يبقى تعداد المنشورات تسلسليًا، لذا فإن رفع هذه القيمة لا يزيد حمل التعداد. قد ترهق القيم العالية جدًا الخادم.",
+  "stats.active": "يتم تنزيل {count} الآن",
+  "channels.enabled": "مفعّل",
+  "channels.fetching": "جارٍ جلب معلومات القناة…",
+  "cli.err.parallel": "يجب أن يكون --parallel رقمًا من 1 إلى 64"
 }

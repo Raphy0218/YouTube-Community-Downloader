@@ -57,7 +57,7 @@
   "button.copy_path": "လမ်းကြောင်း ကူးယူပါ",
   "thumbs.empty": "အထွက်ဖိုဒါတွင် ပုံများ မရှိသေးပါ။ ဒေါင်းလုဒ်လုပ်ပြီးနောက် \"ပြန်တင်ပါ\" ကို နှိပ်ပါ။",
   "thumbs.no_preview": "(အကြိုကြည့်ရန် မရှိပါ)",
-  "cli.usage": "YouTube Community Downloader v1.2.0\nYouTube အသိုင်းအဝိုင်း ပို့စ်ပုံများကို ချန်နယ်အလိုက် စီစဉ်၍ အစုလိုက် ဒေါင်းလုဒ်လုပ်ပါ\n\nအသုံးပြုပုံ:\n  youtube-community-downloader            GUI စပါ\n  youtube-community-downloader-cli [options] <channel...>\n\nရွေးချယ်စရာများ:\n  -o, --output <folder>     အထွက်ဖိုဒါ (မူလ: ./downloads)\n      --max-posts <count>   ချန်နယ်တစ်ခုစီ ပို့စ်ကန့်သတ်ချက် (0 = အကန့်အသတ်မရှိ၊ မူလ)\n      --all                 ဖွင့်ထားသော မှတ်ပုံတင်ချန်နယ်အားလုံးကို လုပ်ဆောင်ပါ\n      --resume              မပြီးသေးသော အလုပ်ကို ဆက်လုပ်ပါ (အလုပ်စတင်ချိန် ပုံစံများ)\n      --image-format <fmt>  ပုံသေပုံစံ: original/jpg/png/jxl/webp\n      --anim-format <fmt>   အန်နီမေးရှင်းပုံစံ: original/gif/mp4/mov/webm\n      --quality <1-100>     JPG/WebP/JXL/ဗီဒီယို အရည်အသွေး (မူလ: ဆက်တင် သို့မဟုတ် 92)\n      --ffmpeg <path>       ffmpeg လမ်းကြောင်း (JXL/ဗီဒီယိုအတွက်၊ မူလ: အလိုအလျောက် ရှာပါ)\n                            ချန်ထားပါက ပုံစံ/အရည်အသွေး/ffmpeg သည် GUI ဆက်တင်များကို အမွေဆက်ခံသည်\n      --lang <language>     ပြသမည့် ဘာသာစကား: system/ja_jp/en_us/zh_cn/... (မူလ: GUI ဆက်တင် သို့မဟုတ် system)\n  -h, --help                ဤအကူအညီကို ပြပါ\n\nချန်နယ်များ (အများအပြား ရသည်):\n  @handle / UC... (channel ID) / https://www.youtube.com/@handle etc.\n\nပတ်ဝန်းကျင်:\n  YTCD_COOKIE   ရွေးချယ်နိုင်သော Cookie ခေါင်းစီး စာကြောင်း (အဖွဲ့ဝင်သီးသန့်ပို့စ်များ စသည်၊ အများပြည်သူပို့စ်များအတွက် မလိုပါ)\n",
+  "cli.usage": "YouTube Community Downloader v1.3.0\nYouTube အသိုင်းအဝိုင်း ပို့စ်ပုံများကို ချန်နယ်အလိုက် စီစဉ်၍ အစုလိုက် ဒေါင်းလုဒ်လုပ်ပါ\n\nအသုံးပြုပုံ:\n  youtube-community-downloader            GUI စပါ\n  youtube-community-downloader-cli [options] <channel...>\n\nရွေးချယ်စရာများ:\n  -o, --output <folder>     အထွက်ဖိုဒါ (မူလ: ./downloads)\n      --max-posts <count>   ချန်နယ်တစ်ခုစီ ပို့စ်ကန့်သတ်ချက် (0 = အကန့်အသတ်မရှိ၊ မူလ)\n      --parallel <1-64>     အပြိုင်ဒေါင်းလုဒ်များ 1-64 (မူလ: ဆက်တင် သို့မဟုတ် 8)\n      --all                 ဖွင့်ထားသော မှတ်ပုံတင်ချန်နယ်အားလုံးကို လုပ်ဆောင်ပါ\n      --resume              မပြီးသေးသော အလုပ်ကို ဆက်လုပ်ပါ (အလုပ်စတင်ချိန် ပုံစံများ)\n      --image-format <fmt>  ပုံသေပုံစံ: original/jpg/png/jxl/webp\n      --anim-format <fmt>   အန်နီမေးရှင်းပုံစံ: original/gif/mp4/mov/webm\n      --quality <1-100>     JPG/WebP/JXL/ဗီဒီယို အရည်အသွေး (မူလ: ဆက်တင် သို့မဟုတ် 92)\n      --ffmpeg <path>       ffmpeg လမ်းကြောင်း (JXL/ဗီဒီယိုအတွက်၊ မူလ: အလိုအလျောက် ရှာပါ)\n                            ချန်ထားပါက ပုံစံ/အရည်အသွေး/ffmpeg သည် GUI ဆက်တင်များကို အမွေဆက်ခံသည်\n      --lang <language>     ပြသမည့် ဘာသာစကား: system/ja_jp/en_us/zh_cn/... (မူလ: GUI ဆက်တင် သို့မဟုတ် system)\n  -h, --help                ဤအကူအညီကို ပြပါ\n\nချန်နယ်များ (အများအပြား ရသည်):\n  @handle / UC... (channel ID) / https://www.youtube.com/@handle etc.\n\nပတ်ဝန်းကျင်:\n  YTCD_COOKIE   ရွေးချယ်နိုင်သော Cookie ခေါင်းစီး စာကြောင်း (အဖွဲ့ဝင်သီးသန့်ပို့စ်များ စသည်၊ အများပြည်သူပို့စ်များအတွက် မလိုပါ)\n",
   "cli.err.output": "--output အတွက် ဖိုဒါ လိုသည်",
   "cli.err.max_posts": "--max-posts အတွက် ဂဏန်း လိုသည်",
   "cli.err.image_format": "--image-format သည် original/jpg/png/jxl/webp တစ်ခုခု ဖြစ်ရမည်",
@@ -96,5 +96,12 @@
   "main.input_title": "ချန်နယ်ထည့်သွင်းရန်",
   "main.output_title": "သိမ်းဆည်းရန်နေရာနှင့် ပုံစံ",
   "button.open_settings": "Settings တွင် ပြောင်းရန်",
-  "settings.display_title": "ပြသမှု"
+  "settings.display_title": "ပြသမှု",
+  "download.title": "ဒေါင်းလုဒ်",
+  "download.parallel": "အပြိုင်ဒေါင်းလုဒ်များ:",
+  "download.parallel_note": "ပုံဖိုင်များကိုသာ အပြိုင်ရယူသည်။ ပို့စ်စာရင်းသည် အစဉ်လိုက်ပင် ရှိနေသဖြင့် ဤတန်ဖိုးကို တိုးခြင်းက စာရင်းဝန်ကို မတိုးစေပါ။ တန်ဖိုးအလွန်မြင့်လျှင် ဆာဗာကို ဝန်ပိနိုင်သည်။",
+  "stats.active": "ယခု {count} ခု ဒေါင်းလုဒ်လုပ်နေသည်",
+  "channels.enabled": "ဖွင့်ထားသည်",
+  "channels.fetching": "ချန်နယ်အချက်အလက် ရယူနေသည်…",
+  "cli.err.parallel": "--parallel သည် 1-64 ဂဏန်းဖြစ်ရမည်"
 }

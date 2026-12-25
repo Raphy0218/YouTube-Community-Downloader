@@ -57,7 +57,7 @@
   "button.copy_path": "మార్గాన్ని కాపీ చేయండి",
   "thumbs.empty": "అవుట్‌పుట్ ఫోల్డర్‌లో ఇంకా చిత్రాలు లేవు. డౌన్‌లోడ్ చేసిన తర్వాత \"మళ్లీ లోడ్ చేయండి\" నొక్కండి.",
   "thumbs.no_preview": "(ప్రివ్యూ లేదు)",
-  "cli.usage": "YouTube Community Downloader v1.2.0\nఛానెల్ ప్రకారం క్రమబద్ధీకరించి YouTube కమ్యూనిటీ పోస్ట్ చిత్రాలను బ్యాచ్‌గా డౌన్‌లోడ్ చేయండి.\n\nవాడుక:\n  youtube-community-downloader            GUIని ప్రారంభించండి\n  youtube-community-downloader-cli [ఎంపికలు] <ఛానెల్...>\n\nఎంపికలు:\n  -o, --output <ఫోల్డర్>    అవుట్‌పుట్ ఫోల్డర్ (డిఫాల్ట్: ./downloads)\n      --max-posts <సంఖ్య>   ఛానెల్‌కు పోస్ట్ పరిమితి (0 = అపరిమితం, డిఫాల్ట్)\n      --all                 ప్రారంభించబడిన నమోదు ఛానెల్‌లన్నింటినీ ప్రాసెస్ చేయండి\n      --resume              పూర్తికాని పనిని కొనసాగించండి (పని ప్రారంభంలోని ఫార్మాట్‌లు)\n      --image-format <fmt>  స్థిర చిత్ర ఫార్మాట్: original/jpg/png/jxl/webp\n      --anim-format <fmt>   యానిమేషన్ ఫార్మాట్: original/gif/mp4/mov/webm\n      --quality <1-100>     JPG/WebP/JXL/వీడియో కోసం నాణ్యత (డిఫాల్ట్: సెట్టింగ్ లేదా 92)\n      --ffmpeg <మార్గం>      ffmpeg మార్గం (JXL/వీడియో కోసం; డిఫాల్ట్: స్వయంచాలక గుర్తింపు)\n                            వదిలివేస్తే ఫార్మాట్/నాణ్యత/ffmpeg GUI సెట్టింగ్‌లను తీసుకుంటాయి\n      --lang <భాష>         ప్రదర్శన భాష: system/ja_jp/en_us/zh_cn/... (డిఫాల్ట్: GUI సెట్టింగ్ లేదా system)\n  -h, --help                ఈ సహాయాన్ని చూపించు\n\nఛానెల్‌లు (బహుళ అనుమతించబడతాయి):\n  @handle / UC... (ఛానెల్ ID) / https://www.youtube.com/@handle మొదలైనవి\n\nపర్యావరణం:\n  YTCD_COOKIE   ఐచ్ఛిక Cookie హెడర్ స్ట్రింగ్ (సభ్యులకు మాత్రమే పోస్ట్‌లు మొదలైనవి; పబ్లిక్ పోస్ట్‌లకు అవసరం లేదు)\n",
+  "cli.usage": "YouTube Community Downloader v1.3.0\nఛానెల్ ప్రకారం క్రమబద్ధీకరించి YouTube కమ్యూనిటీ పోస్ట్ చిత్రాలను బ్యాచ్‌గా డౌన్‌లోడ్ చేయండి.\n\nవాడుక:\n  youtube-community-downloader            GUIని ప్రారంభించండి\n  youtube-community-downloader-cli [ఎంపికలు] <ఛానెల్...>\n\nఎంపికలు:\n  -o, --output <ఫోల్డర్>    అవుట్‌పుట్ ఫోల్డర్ (డిఫాల్ట్: ./downloads)\n      --max-posts <సంఖ్య>   ఛానెల్‌కు పోస్ట్ పరిమితి (0 = అపరిమితం, డిఫాల్ట్)\n      --parallel <1-64>     సమాంతర డౌన్‌లోడ్‌లు 1-64 (డిఫాల్ట్: సెట్టింగ్ లేదా 8)\n      --all                 ప్రారంభించబడిన నమోదు ఛానెల్‌లన్నింటినీ ప్రాసెస్ చేయండి\n      --resume              పూర్తికాని పనిని కొనసాగించండి (పని ప్రారంభంలోని ఫార్మాట్‌లు)\n      --image-format <fmt>  స్థిర చిత్ర ఫార్మాట్: original/jpg/png/jxl/webp\n      --anim-format <fmt>   యానిమేషన్ ఫార్మాట్: original/gif/mp4/mov/webm\n      --quality <1-100>     JPG/WebP/JXL/వీడియో కోసం నాణ్యత (డిఫాల్ట్: సెట్టింగ్ లేదా 92)\n      --ffmpeg <మార్గం>      ffmpeg మార్గం (JXL/వీడియో కోసం; డిఫాల్ట్: స్వయంచాలక గుర్తింపు)\n                            వదిలివేస్తే ఫార్మాట్/నాణ్యత/ffmpeg GUI సెట్టింగ్‌లను తీసుకుంటాయి\n      --lang <భాష>         ప్రదర్శన భాష: system/ja_jp/en_us/zh_cn/... (డిఫాల్ట్: GUI సెట్టింగ్ లేదా system)\n  -h, --help                ఈ సహాయాన్ని చూపించు\n\nఛానెల్‌లు (బహుళ అనుమతించబడతాయి):\n  @handle / UC... (ఛానెల్ ID) / https://www.youtube.com/@handle మొదలైనవి\n\nపర్యావరణం:\n  YTCD_COOKIE   ఐచ్ఛిక Cookie హెడర్ స్ట్రింగ్ (సభ్యులకు మాత్రమే పోస్ట్‌లు మొదలైనవి; పబ్లిక్ పోస్ట్‌లకు అవసరం లేదు)\n",
   "cli.err.output": "--outputకు ఫోల్డర్ అవసరం",
   "cli.err.max_posts": "--max-postsకు సంఖ్య అవసరం",
   "cli.err.image_format": "--image-format అనేది original/jpg/png/jxl/webpలో ఒకటి అయి ఉండాలి",
@@ -96,5 +96,12 @@
   "main.input_title": "ఛానెల్ ఇన్‌పుట్",
   "main.output_title": "గమ్యం మరియు ఫార్మాట్",
   "button.open_settings": "Settingsలో మార్చండి",
-  "settings.display_title": "ప్రదర్శన"
+  "settings.display_title": "ప్రదర్శన",
+  "download.title": "డౌన్‌లోడ్",
+  "download.parallel": "సమాంతర డౌన్‌లోడ్‌లు:",
+  "download.parallel_note": "చిత్ర ఫైల్‌లు మాత్రమే సమాంతరంగా తీసుకురాబడతాయి. పోస్ట్‌ల జాబితా వరుసగానే ఉంటుంది, కాబట్టి దీన్ని పెంచడం వల్ల జాబితా భారం పెరగదు. చాలా ఎక్కువ విలువలు సర్వర్‌పై భారం వేయవచ్చు.",
+  "stats.active": "ఇప్పుడు {count} డౌన్‌లోడ్ అవుతున్నాయి",
+  "channels.enabled": "ప్రారంభించబడింది",
+  "channels.fetching": "ఛానెల్ సమాచారం తీసుకురాబడుతోంది…",
+  "cli.err.parallel": "--parallel 1-64 మధ్య సంఖ్య కావాలి"
 }

@@ -57,7 +57,7 @@
   "button.copy_path": "መንገድ ቅዳ",
   "thumbs.empty": "በውጤት አቃፊ ውስጥ እስካሁን ምስል የለም። ካወረዱ በኋላ \"እንደገና ጫን\" ን ይጫኑ።",
   "thumbs.no_preview": "(ቅድመ እይታ የለም)",
-  "cli.usage": "YouTube Community Downloader v1.2.0\nየ YouTube የማኅበረሰብ ልጥፍ ምስሎችን በቻናል አደራጅተው በጅምላ ያውርዱ\n\nአጠቃቀም:\n  youtube-community-downloader            GUI ጀምር\n  youtube-community-downloader-cli [options] <channel...>\n\nአማራጮች:\n  -o, --output <folder>     የውጤት አቃፊ (ነባሪ: ./downloads)\n      --max-posts <count>   በእያንዳንዱ ቻናል የልጥፍ ገደብ (0 = ገደብ የለም፣ ነባሪ)\n      --all                 ሁሉንም የነቁ የተመዘገቡ ቻናሎች አስኬድ\n      --resume              ያልተጠናቀቀውን ሥራ ቀጥል (ሥራው ሲጀመር የነበሩ ቅርጸቶች)\n      --image-format <fmt>  የማይንቀሳቀስ ምስል ቅርጸት: original/jpg/png/jxl/webp\n      --anim-format <fmt>   የአኒሜሽን ቅርጸት: original/gif/mp4/mov/webm\n      --quality <1-100>     ለ JPG/WebP/JXL/ቪዲዮ ጥራት (ነባሪ: ቅንብር ወይም 92)\n      --ffmpeg <path>       የ ffmpeg መንገድ (ለ JXL/ቪዲዮ፤ ነባሪ: በራስ-ሰር ፈልግ)\n                            ከተተወ ቅርጸት/ጥራት/ffmpeg የ GUI ቅንብሮችን ይወርሳሉ\n      --lang <language>     የማሳያ ቋንቋ: system/ja_jp/en_us/zh_cn/... (ነባሪ: የ GUI ቅንብር ወይም system)\n  -h, --help                ይህን እገዛ አሳይ\n\nቻናሎች (ብዙ ይቻላል):\n  @handle / UC... (channel ID) / https://www.youtube.com/@handle etc.\n\nአካባቢ:\n  YTCD_COOKIE   አማራጭ የ Cookie ራስጌ ሕብረቁምፊ (ለአባላት ብቻ ልጥፎች ወዘተ፤ ለህዝብ ልጥፎች አያስፈልግም)\n",
+  "cli.usage": "YouTube Community Downloader v1.3.0\nየ YouTube የማኅበረሰብ ልጥፍ ምስሎችን በቻናል አደራጅተው በጅምላ ያውርዱ\n\nአጠቃቀም:\n  youtube-community-downloader            GUI ጀምር\n  youtube-community-downloader-cli [options] <channel...>\n\nአማራጮች:\n  -o, --output <folder>     የውጤት አቃፊ (ነባሪ: ./downloads)\n      --max-posts <count>   በእያንዳንዱ ቻናል የልጥፍ ገደብ (0 = ገደብ የለም፣ ነባሪ)\n      --parallel <1-64>     ትይዩ ማውረዶች 1-64 (ነባሪ: ቅንብር ወይም 8)\n      --all                 ሁሉንም የነቁ የተመዘገቡ ቻናሎች አስኬድ\n      --resume              ያልተጠናቀቀውን ሥራ ቀጥል (ሥራው ሲጀመር የነበሩ ቅርጸቶች)\n      --image-format <fmt>  የማይንቀሳቀስ ምስል ቅርጸት: original/jpg/png/jxl/webp\n      --anim-format <fmt>   የአኒሜሽን ቅርጸት: original/gif/mp4/mov/webm\n      --quality <1-100>     ለ JPG/WebP/JXL/ቪዲዮ ጥራት (ነባሪ: ቅንብር ወይም 92)\n      --ffmpeg <path>       የ ffmpeg መንገድ (ለ JXL/ቪዲዮ፤ ነባሪ: በራስ-ሰር ፈልግ)\n                            ከተተወ ቅርጸት/ጥራት/ffmpeg የ GUI ቅንብሮችን ይወርሳሉ\n      --lang <language>     የማሳያ ቋንቋ: system/ja_jp/en_us/zh_cn/... (ነባሪ: የ GUI ቅንብር ወይም system)\n  -h, --help                ይህን እገዛ አሳይ\n\nቻናሎች (ብዙ ይቻላል):\n  @handle / UC... (channel ID) / https://www.youtube.com/@handle etc.\n\nአካባቢ:\n  YTCD_COOKIE   አማራጭ የ Cookie ራስጌ ሕብረቁምፊ (ለአባላት ብቻ ልጥፎች ወዘተ፤ ለህዝብ ልጥፎች አያስፈልግም)\n",
   "cli.err.output": "--output አቃፊ ይፈልጋል",
   "cli.err.max_posts": "--max-posts ቁጥር ይፈልጋል",
   "cli.err.image_format": "--image-format ከ original/jpg/png/jxl/webp አንዱ መሆን አለበት",
@@ -96,5 +96,12 @@
   "main.input_title": "የቻናል ግብዓት",
   "main.output_title": "መድረሻ እና ቅርጸት",
   "button.open_settings": "በSettings ቀይር",
-  "settings.display_title": "ማሳያ"
+  "settings.display_title": "ማሳያ",
+  "download.title": "ማውረድ",
+  "download.parallel": "ትይዩ ማውረዶች:",
+  "download.parallel_note": "የምስል ፋይሎች ብቻ በትይዩ ይወሰዳሉ። የልጥፎች ዝርዝር በተከታታይ ይቆያል፣ ስለዚህ ይህን ማሳደግ የዝርዝር ጫናን አይጨምርም። በጣም ከፍ ያሉ እሴቶች አገልጋዩን ሊጭኑ ይችላሉ።",
+  "stats.active": "አሁን {count} እየወረዱ ነው",
+  "channels.enabled": "ነቅቷል",
+  "channels.fetching": "የሰርጥ መረጃ እየተወሰደ ነው…",
+  "cli.err.parallel": "--parallel ከ1 እስከ 64 ቁጥር መሆን አለበት"
 }

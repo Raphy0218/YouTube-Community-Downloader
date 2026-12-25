@@ -57,7 +57,7 @@
   "button.copy_path": "Copiar ruta",
   "thumbs.empty": "Aún no hay imágenes en la carpeta de salida. Pulsa \"Recargar\" después de descargar.",
   "thumbs.no_preview": "(sin vista previa)",
-  "cli.usage": "YouTube Community Downloader v1.2.0\nDescarga por lotes imágenes de publicaciones de la comunidad de YouTube, organizadas por canal.\n\nUso:\n  youtube-community-downloader            Iniciar la GUI\n  youtube-community-downloader-cli [options] <channel...>\n\nOpciones:\n  -o, --output <folder>     Carpeta de salida (predeterminada: ./downloads)\n      --max-posts <count>   Límite de publicaciones por canal (0 = sin límite, predeterminado)\n      --all                 Procesar todos los canales registrados activados\n      --resume              Continuar el trabajo sin terminar (formatos del inicio del trabajo)\n      --image-format <fmt>  Formato de imagen fija: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Formato de animación: original/gif/mp4/mov/webm\n      --quality <1-100>     Calidad para JPG/WebP/JXL/vídeo (predeterminada: ajuste o 92)\n      --ffmpeg <path>       Ruta de ffmpeg (para JXL/vídeo; predeterminada: detección automática)\n                            Si se omiten, el formato/la calidad/ffmpeg heredan los ajustes de la GUI\n      --lang <language>     Idioma de visualización: system/ja_jp/en_us/zh_cn/ko_kr/... (48)\n  -h, --help                Mostrar esta ayuda\n\nCanales (se permiten varios):\n  @handle / UC... / https://www.youtube.com/@handle etc.\n\nEntorno:\n  YTCD_COOKIE   Cadena opcional del encabezado Cookie (publicaciones solo para miembros, etc.; no necesaria para publicaciones públicas)\n",
+  "cli.usage": "YouTube Community Downloader v1.3.0\nDescarga por lotes imágenes de publicaciones de la comunidad de YouTube, organizadas por canal.\n\nUso:\n  youtube-community-downloader            Iniciar la GUI\n  youtube-community-downloader-cli [options] <channel...>\n\nOpciones:\n  -o, --output <folder>     Carpeta de salida (predeterminada: ./downloads)\n      --max-posts <count>   Límite de publicaciones por canal (0 = sin límite, predeterminado)\n      --parallel <1-64>     Descargas en paralelo 1-64 (predeterminado: ajuste u 8)\n      --all                 Procesar todos los canales registrados activados\n      --resume              Continuar el trabajo sin terminar (formatos del inicio del trabajo)\n      --image-format <fmt>  Formato de imagen fija: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Formato de animación: original/gif/mp4/mov/webm\n      --quality <1-100>     Calidad para JPG/WebP/JXL/vídeo (predeterminada: ajuste o 92)\n      --ffmpeg <path>       Ruta de ffmpeg (para JXL/vídeo; predeterminada: detección automática)\n                            Si se omiten, el formato/la calidad/ffmpeg heredan los ajustes de la GUI\n      --lang <language>     Idioma de visualización: system/ja_jp/en_us/zh_cn/ko_kr/... (48)\n  -h, --help                Mostrar esta ayuda\n\nCanales (se permiten varios):\n  @handle / UC... / https://www.youtube.com/@handle etc.\n\nEntorno:\n  YTCD_COOKIE   Cadena opcional del encabezado Cookie (publicaciones solo para miembros, etc.; no necesaria para publicaciones públicas)\n",
   "cli.err.output": "--output requiere una carpeta",
   "cli.err.max_posts": "--max-posts requiere un número",
   "cli.err.image_format": "--image-format debe ser uno de original/jpg/png/jxl/webp",
@@ -96,5 +96,12 @@
   "main.input_title": "Entrada de canal",
   "main.output_title": "Destino y formato",
   "button.open_settings": "Cambiar en Settings",
-  "settings.display_title": "Pantalla"
+  "settings.display_title": "Pantalla",
+  "download.title": "Descarga",
+  "download.parallel": "Descargas en paralelo:",
+  "download.parallel_note": "Solo los archivos de imagen se descargan en paralelo. La enumeración de publicaciones sigue siendo en serie, así que subir este valor no añade carga de enumeración. Valores muy altos pueden cargar el servidor.",
+  "stats.active": "{count} descargando ahora",
+  "channels.enabled": "Activado",
+  "channels.fetching": "Obteniendo información del canal…",
+  "cli.err.parallel": "--parallel debe ser un número del 1 al 64"
 }
