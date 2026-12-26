@@ -12,7 +12,7 @@ use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use crate::format::{
     convert, detect_ext, ffmpeg_has_libjxl, resolve_ffmpeg, ConvertOutcome, FormatSettings,
@@ -65,7 +65,11 @@ fn update_registered_profile(state: &mut PersistedState, profile: &crate::Channe
 
 /// 新規ジョブを開始する（既存の未完了ジョブは置き換える）。
 pub fn run_job(config: &JobConfig, cancel: &AtomicBool, emit: &dyn Fn(Event)) {
-    let mut state = load_state();
+    let loaded = crate::state::load_state_with_report();
+    if let Some(notice) = &loaded.notice {
+        emit(Event::Log(notice.clone()));
+    }
+    let mut state = loaded.state;
     ensure_registered(&mut state, &config.channels);
     state.settings.parallel_downloads = normalize_parallel_downloads(config.parallel_downloads);
     state.job = Some(JobProgress {
@@ -90,7 +94,11 @@ pub fn resume_job(
     cancel: &AtomicBool,
     emit: &dyn Fn(Event),
 ) -> bool {
-    let mut state = load_state();
+    let loaded = crate::state::load_state_with_report();
+    if let Some(notice) = &loaded.notice {
+        emit(Event::Log(notice.clone()));
+    }
+    let mut state = loaded.state;
     if state.job.is_none() {
         return false;
     }
@@ -684,6 +692,9 @@ fn download_pending(
 
     let mut active = 0usize;
     let mut finished = 0usize;
+    // 耐久保存（fsync付き）は重いので、途中保存は2秒に1回まで間引く。
+    // キュー終了時・チャンネル終了時・ジョブ終了時には必ず保存する。
+    let mut last_state_save: Option<Instant> = None;
     run_parallel_queue(
         pending.len(),
         parallel,
@@ -741,9 +752,13 @@ fn download_pending(
                     .and_then(|j| j.current.as_ref())
                     .map(|c| c.records_buffer.len())
                     .unwrap_or(0);
-                if finished.is_multiple_of(10) || buffered >= 10 {
+                let due = last_state_save
+                    .map(|t| t.elapsed() >= Duration::from_secs(2))
+                    .unwrap_or(true);
+                if (finished.is_multiple_of(10) || buffered >= 10) && due {
                     merge_indices(state, &indices);
                     let _ = save_state(state);
+                    last_state_save = Some(Instant::now());
                 }
                 if buffered >= 10 {
                     flush_records(state, output_dir, emit);
@@ -869,6 +884,14 @@ fn path_ext(rel: &str) -> String {
 
 /// 希望形式のファイルが既にインデックスにあるか探す。
 /// candidates が None（両方オリジナル）なら形式を問わない。
+/// 存在し、かつ空でないファイルか（フリーズで残ったゼロバイトを
+/// 「取得済み」と誤認して再取得しなくなるのを防ぐ）。
+fn is_nonempty_file(path: &Path) -> bool {
+    std::fs::metadata(path)
+        .map(|m| m.is_file() && m.len() > 0)
+        .unwrap_or(false)
+}
+
 fn lookup_index(
     index: &std::collections::HashMap<String, String>,
     base: &str,
@@ -879,14 +902,15 @@ fn lookup_index(
         Some(exts) => {
             for ext in exts {
                 if let Some(rel) = index.get(&index_key(base, ext)) {
-                    if output_dir.join(rel).exists() {
+                    if is_nonempty_file(&output_dir.join(rel)) {
                         return Some(rel.clone());
                     }
                 }
             }
             // v1形式のキー（形式なし）: 拡張子が希望形式と一致する場合のみ有効
             if let Some(rel) = index.get(base) {
-                if exts.contains(&path_ext(rel).as_str()) && output_dir.join(rel).exists() {
+                if exts.contains(&path_ext(rel).as_str()) && is_nonempty_file(&output_dir.join(rel))
+                {
                     return Some(rel.clone());
                 }
             }
@@ -895,13 +919,13 @@ fn lookup_index(
         None => {
             // 形式不問: v1キーと、"{base}|{ext}" のどちらでもよい
             if let Some(rel) = index.get(base) {
-                if output_dir.join(rel).exists() {
+                if is_nonempty_file(&output_dir.join(rel)) {
                     return Some(rel.clone());
                 }
             }
             let prefix = format!("{base}|");
             for (k, rel) in index.iter() {
-                if k.starts_with(&prefix) && output_dir.join(rel).exists() {
+                if k.starts_with(&prefix) && is_nonempty_file(&output_dir.join(rel)) {
                     return Some(rel.clone());
                 }
             }
@@ -1037,7 +1061,7 @@ fn download_one_inner(
                         ));
                     }
                 }
-                if final_path.exists() {
+                if is_nonempty_file(&final_path) {
                     let rel = rel_path(output_dir, &final_path);
                     drop(guard);
                     let _ = std::fs::remove_file(&final_src);
@@ -1048,8 +1072,8 @@ fn download_one_inner(
                         rel_to_channel(&rel, channel_dir, output_dir),
                     ));
                 }
-                std::fs::rename(&final_src, &final_path)
-                    .map_err(|e| format!("リネーム失敗: {e}"))?;
+                crate::durable::sync_file(&final_src)?;
+                crate::durable::replace_file(&final_src, &final_path)?;
                 if converted {
                     let _ = std::fs::remove_file(&part_path);
                 }
@@ -1124,6 +1148,9 @@ fn existing_file(dir: &Path, stem: &str, candidates: &Option<Vec<&str>>) -> Opti
         if ext == "part" || ext.is_empty() {
             continue;
         }
+        if !is_nonempty_file(&path) {
+            continue;
+        }
         // 変換途中ファイル（stem.conv.<ext>）は stem が一致しないので除外済み
         match candidates {
             Some(exts) => {
@@ -1184,6 +1211,9 @@ fn try_download_once(
             file.write_all(&buf[..n])
                 .map_err(|e| format!("書き込み失敗: {e}"))?;
         }
+        // フリーズでゼロ埋め・欠けた画像が最終配置されないよう書き切る
+        file.sync_all()
+            .map_err(|e| format!("書き込み同期失敗: {e}"))?;
     }
     if written == 0 {
         let _ = std::fs::remove_file(&part_path);

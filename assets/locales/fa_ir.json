@@ -57,7 +57,7 @@
   "button.copy_path": "کپی مسیر",
   "thumbs.empty": "هنوز تصویری در پوشه خروجی نیست. پس از دانلود «بارگذاری مجدد» را بزنید.",
   "thumbs.no_preview": "(پیش‌نمایشی نیست)",
-  "cli.usage": "YouTube Community Downloader v1.3.0\nتصاویر پست‌های انجمن YouTube را بر اساس کانال به‌صورت دسته‌ای دانلود کنید.\n\nکاربرد:\n  youtube-community-downloader            اجرای GUI\n  youtube-community-downloader-cli [گزینه‌ها] <کانال...>\n\nگزینه‌ها:\n  -o, --output <پوشه>       پوشه خروجی (پیش‌فرض: ./downloads)\n      --max-posts <تعداد>   سقف پست برای هر کانال (0 = نامحدود، پیش‌فرض)\n      --parallel <1-64>     دانلودهای موازی 1-64 (پیش‌فرض: تنظیم یا 8)\n      --all                 پردازش همه کانال‌های ثبت‌شده فعال\n      --resume              ادامه کار ناتمام (قالب‌های زمان شروع کار)\n      --image-format <قالب> قالب تصویر ثابت: original/jpg/png/jxl/webp\n      --anim-format <قالب>  قالب پویانمایی: original/gif/mp4/mov/webm\n      --quality <1-100>     کیفیت JPG/WebP/JXL/ویدیو (پیش‌فرض: تنظیم یا 92)\n      --ffmpeg <مسیر>       مسیر ffmpeg (برای JXL/ویدیو؛ پیش‌فرض: تشخیص خودکار)\n                            اگر قالب/کیفیت/ffmpeg حذف شود از تنظیمات GUI گرفته می‌شود\n      --lang <زبان>         زبان نمایش: system/ja_jp/en_us/zh_cn/... (پیش‌فرض: تنظیم GUI یا system)\n  -h, --help                نمایش این راهنما\n\nکانال‌ها (چند مورد مجاز است):\n  @handle / UC... (شناسه کانال) / https://www.youtube.com/@handle و غیره\n\nمحیط:\n  YTCD_COOKIE   رشته اختیاری سرآیند Cookie (پست‌های ویژه اعضا و غیره؛ برای پست‌های عمومی لازم نیست)\n",
+  "cli.usage": "YouTube Community Downloader v1.3.1\nتصاویر پست‌های انجمن YouTube را بر اساس کانال به‌صورت دسته‌ای دانلود کنید.\n\nکاربرد:\n  youtube-community-downloader            اجرای GUI\n  youtube-community-downloader-cli [گزینه‌ها] <کانال...>\n\nگزینه‌ها:\n  -o, --output <پوشه>       پوشه خروجی (پیش‌فرض: ./downloads)\n      --max-posts <تعداد>   سقف پست برای هر کانال (0 = نامحدود، پیش‌فرض)\n      --parallel <1-64>     دانلودهای موازی 1-64 (پیش‌فرض: تنظیم یا 8)\n      --all                 پردازش همه کانال‌های ثبت‌شده فعال\n      --resume              ادامه کار ناتمام (قالب‌های زمان شروع کار)\n      --image-format <قالب> قالب تصویر ثابت: original/jpg/png/jxl/webp\n      --anim-format <قالب>  قالب پویانمایی: original/gif/mp4/mov/webm\n      --quality <1-100>     کیفیت JPG/WebP/JXL/ویدیو (پیش‌فرض: تنظیم یا 92)\n      --ffmpeg <مسیر>       مسیر ffmpeg (برای JXL/ویدیو؛ پیش‌فرض: تشخیص خودکار)\n                            اگر قالب/کیفیت/ffmpeg حذف شود از تنظیمات GUI گرفته می‌شود\n      --lang <زبان>         زبان نمایش: system/ja_jp/en_us/zh_cn/... (پیش‌فرض: تنظیم GUI یا system)\n  -h, --help                نمایش این راهنما\n\nکانال‌ها (چند مورد مجاز است):\n  @handle / UC... (شناسه کانال) / https://www.youtube.com/@handle و غیره\n\nمحیط:\n  YTCD_COOKIE   رشته اختیاری سرآیند Cookie (پست‌های ویژه اعضا و غیره؛ برای پست‌های عمومی لازم نیست)\n",
   "cli.err.output": "--output به یک پوشه نیاز دارد",
   "cli.err.max_posts": "--max-posts به یک عدد نیاز دارد",
   "cli.err.image_format": "--image-format باید یکی از original/jpg/png/jxl/webp باشد",
@@ -103,5 +103,8 @@
   "stats.active": "اکنون {count} در حال دانلود است",
   "channels.enabled": "فعال",
   "channels.fetching": "در حال دریافت اطلاعات کانال…",
-  "cli.err.parallel": "--parallel باید عددی از 1 تا 64 باشد"
+  "cli.err.parallel": "--parallel باید عددی از 1 تا 64 باشد",
+  "settings.data_title": "داده",
+  "settings.data_info": "کانال‌های ثبت‌شده: {count}\nفایل وضعیت: {path}",
+  "settings.data_note": "فایل وضعیت به‌صورت مقاوم در برابر خرابی ذخیره می‌شود. در صورت خرابی، از پشتیبان بازیابی می‌شود."
 }

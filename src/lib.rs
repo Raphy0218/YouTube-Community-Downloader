@@ -1,4 +1,5 @@
 pub mod cli;
+pub mod durable;
 pub mod format;
 pub mod i18n;
 pub mod job;

@@ -11,11 +11,11 @@ Developer: Muse AI
 
 ## ダウンロード / Download
 
-配布ZIP（`YouTube-Community-Downloader-v1.3.0.zip`、GUI/CLI exe・README・LICENSE・locales入り）は、以下のいずれかから入手できます。
+配布ZIP（`YouTube-Community-Downloader-v1.3.1.zip`、GUI/CLI exe・README・LICENSE・locales入り）は、以下のいずれかから入手できます。
 
-The distribution ZIP (`YouTube-Community-Downloader-v1.3.0.zip`, containing the GUI/CLI executables, README, LICENSE, and locales) is available from any of the following:
+The distribution ZIP (`YouTube-Community-Downloader-v1.3.1.zip`, containing the GUI/CLI executables, README, LICENSE, and locales) is available from any of the following:
 
-- GitHub Release: https://github.com/Raphy0218/YouTube-Community-Downloader/releases/tag/v1.3.0
+- GitHub Release: https://github.com/Raphy0218/YouTube-Community-Downloader/releases/tag/v1.3.1
 - Hugging Face: https://huggingface.co/Raphy0218/YouTube-Community-Downloader
 - Ko-fi: https://ko-fi.com/s/5a23b24449
 
@@ -282,6 +282,46 @@ cargo build --release
 （取得元の詳細は下記「変更履歴」の Github v1 の項を参照）。
 
 ## 変更履歴
+
+### v1.3.1の変更点
+
+- PCがフリーズして再起動すると登録チャンネル一覧が消える不具合を
+  修正しました。原因は、状態ファイル（state.json）の保存が
+  ディスクへ書き切る前に終わる方式で、Windowsでは旧ファイルを
+  消してから置き換えていたため、保存途中でPCが止まると
+  ゼロ埋め・欠けたファイルが残り、次回起動で空扱い・空上書き
+  される場合があったことです。
+- 状態ファイル・投稿情報（posts.csv / posts.json）・画像ファイルの
+  保存を、一時ファイルへ書いてfsync（ディスクへ書き切り）してから
+  write-throughで置き換える方式にしました。旧ファイルを先に消す
+  窓はありません。
+- 状態ファイルは `state.json.bak`（最新ミラー）と
+  `state.json.bak2`（直前世代）にも同じ方式で保存されます。
+  本体が壊れている・消えている場合はバックアップから自動復旧し、
+  壊れたファイルは `state.json.corrupt-<日時>` へ退避します
+  （上書きで消しません）。復旧した場合はログとステータスに
+  表示されます。本体が空になっていてもバックアップに登録が
+  残っていれば復旧します。
+- 登録チャンネルが消える空保存は、明示的な削除操作以外では
+  拒否されます。保存に失敗した場合は画面に表示されます。
+- 日本語表示で英数字・記号だけ別フォントになってベースラインや
+  大きさがずれて見える問題を修正しました。表示言語に合った
+  フォント（日本語は游ゴシック、中国語は微軟雅黑／微軟正黑體、
+  韓国語はMalgun Gothic、アラビア語はTahoma、インド系は
+  Nirmala UI、タイ語はLeelawadee UI等）を最優先にし、
+  混在文を単一フォントで描きます。他言語はフォールバックで
+  従来どおり表示されます。
+- Settingsに「データ」カードを追加し、登録チャンネル件数と
+  状態ファイルの場所を表示するようにしました
+  （新規UI文言3キーを48言語すべてに追加、全108キー）。
+- ダウンロード中の途中保存は2秒に1回まで間引き、キュー終了時・
+  チャンネル終了時・ジョブ終了時には必ず保存します。
+  並列ダウンロードと再開の挙動は従来どおりです。
+- 移行: 設定・登録チャンネル・未完了ジョブは
+  `%APPDATA%\YouTubeCommunityDownloader\state.json` をそのまま
+  引き継げます。既に一覧が消えてしまった場合でも、
+  `state.json.bak` が残っていれば v1.3.1 の初回起動で
+  自動復旧します。
 
 ### v1.3.0の変更点
 

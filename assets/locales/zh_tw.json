@@ -57,7 +57,7 @@
   "button.copy_path": "複製路徑",
   "thumbs.empty": "輸出資料夾中還沒有圖片。下載後請按「重新載入」。",
   "thumbs.no_preview": "（無預覽）",
-  "cli.usage": "YouTube Community Downloader v1.3.0\n依頻道批次下載 YouTube 社群貼文圖片。\n\n用法：\n  youtube-community-downloader            啟動 GUI\n  youtube-community-downloader-cli [options] <channel...>\n\n選項：\n  -o, --output <folder>     輸出資料夾（預設：./downloads）\n      --max-posts <count>   每個頻道的貼文上限（0 = 無限制，預設）\n      --parallel <1-64>     平行下載數 1-64（預設: 設定值或 8）\n      --all                 處理全部已啟用的已註冊頻道\n      --resume              繼續未完成的工作（使用工作開始時的格式）\n      --image-format <fmt>  靜態圖片格式: original/jpg/png/jxl/webp\n      --anim-format <fmt>   動畫格式: original/gif/mp4/mov/webm\n      --quality <1-100>     JPG/WebP/JXL/影片的品質（預設：設定值或 92）\n      --ffmpeg <path>       ffmpeg 路徑（用於 JXL/影片；預設：自動偵測）\n                            若省略，格式/品質/ffmpeg 將繼承 GUI 設定\n      --lang <language>     顯示語言: system/ja_jp/en_us/zh_cn/ko_kr/... (48)\n  -h, --help                顯示此說明\n\n頻道（可指定多個）：\n  @handle / UC... / https://www.youtube.com/@handle 等\n\n環境變數：\n  YTCD_COOKIE   選填的 Cookie 標頭字串（會員專屬貼文等；公開貼文不需要）\n",
+  "cli.usage": "YouTube Community Downloader v1.3.1\n依頻道批次下載 YouTube 社群貼文圖片。\n\n用法：\n  youtube-community-downloader            啟動 GUI\n  youtube-community-downloader-cli [options] <channel...>\n\n選項：\n  -o, --output <folder>     輸出資料夾（預設：./downloads）\n      --max-posts <count>   每個頻道的貼文上限（0 = 無限制，預設）\n      --parallel <1-64>     平行下載數 1-64（預設: 設定值或 8）\n      --all                 處理全部已啟用的已註冊頻道\n      --resume              繼續未完成的工作（使用工作開始時的格式）\n      --image-format <fmt>  靜態圖片格式: original/jpg/png/jxl/webp\n      --anim-format <fmt>   動畫格式: original/gif/mp4/mov/webm\n      --quality <1-100>     JPG/WebP/JXL/影片的品質（預設：設定值或 92）\n      --ffmpeg <path>       ffmpeg 路徑（用於 JXL/影片；預設：自動偵測）\n                            若省略，格式/品質/ffmpeg 將繼承 GUI 設定\n      --lang <language>     顯示語言: system/ja_jp/en_us/zh_cn/ko_kr/... (48)\n  -h, --help                顯示此說明\n\n頻道（可指定多個）：\n  @handle / UC... / https://www.youtube.com/@handle 等\n\n環境變數：\n  YTCD_COOKIE   選填的 Cookie 標頭字串（會員專屬貼文等；公開貼文不需要）\n",
   "cli.err.output": "--output 需要指定資料夾",
   "cli.err.max_posts": "--max-posts 需要指定數字",
   "cli.err.image_format": "--image-format 必須是 original/jpg/png/jxl/webp 之一",
@@ -103,5 +103,8 @@
   "stats.active": "正在同時下載 {count} 個",
   "channels.enabled": "啟用",
   "channels.fetching": "正在取得頻道資訊…",
-  "cli.err.parallel": "--parallel 必須是 1-64 的數字"
+  "cli.err.parallel": "--parallel 必須是 1-64 的數字",
+  "settings.data_title": "資料",
+  "settings.data_info": "已註冊頻道: {count}\n狀態檔案: {path}",
+  "settings.data_note": "狀態檔案以防當機方式儲存。損壞時會自動從備份復原。"
 }

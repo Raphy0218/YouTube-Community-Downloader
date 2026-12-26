@@ -57,7 +57,7 @@
   "button.copy_path": "Copy path",
   "thumbs.empty": "No images in the output folder yet. Press \"Reload\" after downloading.",
   "thumbs.no_preview": "(no preview)",
-  "cli.usage": "YouTube Community Downloader v1.3.0\nBatch-download YouTube community post images, organized by channel.\n\nUsage:\n  youtube-community-downloader            Start the GUI\n  youtube-community-downloader-cli [options] <channel...>\n\nOptions:\n  -o, --output <folder>     Output folder (default: ./downloads)\n      --max-posts <count>   Post limit per channel (0 = unlimited, default)\n      --parallel <1-64>     Parallel downloads 1-64 (default: setting or 8)\n      --all                 Process all enabled registered channels\n      --resume              Resume the unfinished job (formats from job start)\n      --image-format <fmt>  Still image format: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Animation format: original/gif/mp4/mov/webm\n      --quality <1-100>     Quality for JPG/WebP/JXL/video (default: setting or 92)\n      --ffmpeg <path>       Path to ffmpeg (for JXL/video; default: auto-detect)\n                            Format/quality/ffmpeg inherit GUI settings if omitted\n      --lang <language>     Display language: system/ja_jp/en_us/zh_cn/ko_kr/... (48 locales; default: GUI setting or system)\n  -h, --help                Show this help\n\nChannels (multiple allowed):\n  @handle / UC... (channel ID) / https://www.youtube.com/@handle etc.\n\nEnvironment:\n  YTCD_COOKIE   Optional Cookie header string (members-only posts etc.; not needed for public posts)\n",
+  "cli.usage": "YouTube Community Downloader v1.3.1\nBatch-download YouTube community post images, organized by channel.\n\nUsage:\n  youtube-community-downloader            Start the GUI\n  youtube-community-downloader-cli [options] <channel...>\n\nOptions:\n  -o, --output <folder>     Output folder (default: ./downloads)\n      --max-posts <count>   Post limit per channel (0 = unlimited, default)\n      --parallel <1-64>     Parallel downloads 1-64 (default: setting or 8)\n      --all                 Process all enabled registered channels\n      --resume              Resume the unfinished job (formats from job start)\n      --image-format <fmt>  Still image format: original/jpg/png/jxl/webp\n      --anim-format <fmt>   Animation format: original/gif/mp4/mov/webm\n      --quality <1-100>     Quality for JPG/WebP/JXL/video (default: setting or 92)\n      --ffmpeg <path>       Path to ffmpeg (for JXL/video; default: auto-detect)\n                            Format/quality/ffmpeg inherit GUI settings if omitted\n      --lang <language>     Display language: system/ja_jp/en_us/zh_cn/ko_kr/... (48 locales; default: GUI setting or system)\n  -h, --help                Show this help\n\nChannels (multiple allowed):\n  @handle / UC... (channel ID) / https://www.youtube.com/@handle etc.\n\nEnvironment:\n  YTCD_COOKIE   Optional Cookie header string (members-only posts etc.; not needed for public posts)\n",
   "cli.err.output": "--output requires a folder",
   "cli.err.max_posts": "--max-posts requires a number",
   "cli.err.image_format": "--image-format must be one of original/jpg/png/jxl/webp",
@@ -103,5 +103,8 @@
   "stats.active": "{count} downloading now",
   "channels.enabled": "Enabled",
   "channels.fetching": "Fetching channel info…",
-  "cli.err.parallel": "--parallel must be a number from 1 to 64"
+  "cli.err.parallel": "--parallel must be a number from 1 to 64",
+  "settings.data_title": "Data",
+  "settings.data_info": "Registered channels: {count}\nState file: {path}",
+  "settings.data_note": "The state file is saved crash-safely. If it is corrupted, it is restored from a backup."
 }

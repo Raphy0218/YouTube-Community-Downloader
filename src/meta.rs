@@ -38,20 +38,21 @@ impl PostRecord {
 
 /// 既存の posts.json を読み、新規レコードをマージして
 /// posts.json と posts.csv の両方を書き直す。重複行は作らない。
+///
+/// posts.json が壊れている場合は `.bak` から復旧し、壊れたファイルは
+/// 退避する（旧方式は壊れた既存を無視して上書きし、過去レコードを
+/// 消していた）。書き込みはfsync＋write-through置換の耐久方式。
 pub fn merge_and_write(channel_dir: &Path, new_records: &[PostRecord]) -> Result<usize, String> {
     let json_path = channel_dir.join("posts.json");
     let mut map: HashMap<String, PostRecord> = HashMap::new();
     let mut order: Vec<String> = Vec::new();
-    if let Ok(text) = std::fs::read_to_string(&json_path) {
-        if let Ok(existing) = serde_json::from_str::<Vec<PostRecord>>(&text) {
-            for rec in existing {
-                let k = rec.key();
-                if !map.contains_key(&k) {
-                    order.push(k.clone());
-                }
-                map.insert(k, rec);
-            }
+    let existing = read_existing_records(&json_path);
+    for rec in existing {
+        let k = rec.key();
+        if !map.contains_key(&k) {
+            order.push(k.clone());
         }
+        map.insert(k, rec);
     }
     for rec in new_records {
         let k = rec.key();
@@ -61,22 +62,48 @@ pub fn merge_and_write(channel_dir: &Path, new_records: &[PostRecord]) -> Result
         map.insert(k, rec.clone());
     }
     let records: Vec<&PostRecord> = order.iter().filter_map(|k| map.get(k)).collect();
+    if records.is_empty() {
+        // 空で既存を潰さない
+        return Ok(0);
+    }
 
     let json =
         serde_json::to_string_pretty(&records).map_err(|e| format!("posts.json直列化失敗: {e}"))?;
-    write_atomic(&json_path, &json)?;
-    write_atomic(&channel_dir.join("posts.csv"), &to_csv(&records))?;
+    let valid_json = |bytes: &[u8]| serde_json::from_slice::<Vec<PostRecord>>(bytes).is_ok();
+    crate::durable::write_with_backups(&json_path, json.as_bytes(), &valid_json)?;
+    crate::durable::write_with_backups(
+        &channel_dir.join("posts.csv"),
+        to_csv(&records).as_bytes(),
+        &|bytes: &[u8]| std::str::from_utf8(bytes).is_ok(),
+    )?;
     Ok(records.len())
 }
 
-fn write_atomic(path: &Path, text: &str) -> Result<(), String> {
-    let tmp = path.with_extension("tmp");
-    std::fs::write(&tmp, text).map_err(|e| format!("{}書き込み失敗: {e}", path.display()))?;
-    #[cfg(target_os = "windows")]
-    {
-        let _ = std::fs::remove_file(path);
+/// 既存レコードを読む。本体が壊れていれば退避して `.bak` → `.bak2`
+/// の順に復旧する。どれも読めなければ空（壊れたファイルは退避済みで
+/// 上書きでは消えない）。
+fn read_existing_records(json_path: &Path) -> Vec<PostRecord> {
+    let candidates = [
+        json_path.to_path_buf(),
+        crate::durable::backup_path(json_path),
+        crate::durable::backup2_path(json_path),
+    ];
+    let mut chosen: Option<Vec<PostRecord>> = None;
+    for candidate in &candidates {
+        if let Ok(bytes) = std::fs::read(candidate) {
+            match serde_json::from_slice::<Vec<PostRecord>>(&bytes) {
+                Ok(records) => {
+                    if chosen.is_none() {
+                        chosen = Some(records);
+                    }
+                }
+                Err(_) => {
+                    let _ = crate::durable::quarantine_corrupt(candidate);
+                }
+            }
+        }
     }
-    std::fs::rename(&tmp, path).map_err(|e| format!("{}置換失敗: {e}", path.display()))
+    chosen.unwrap_or_default()
 }
 
 fn csv_escape(s: &str) -> String {
@@ -191,6 +218,38 @@ mod tests {
         let csv = std::fs::read_to_string(dir.join("posts.csv")).unwrap();
         assert_eq!(csv.lines().count(), 3); // header + 2
         assert!(csv.contains("https://www.youtube.com/post/UgkxA"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn corrupt_posts_json_recovers_from_bak_and_quarantines() {
+        let dir = std::env::temp_dir().join(format!(
+            "ycd-meta-corrupt-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        let a = rec("UgkxA", "https://yt3.ggpht.com/aaa");
+        assert_eq!(merge_and_write(&dir, &[a]).unwrap(), 1);
+        // フリーズで posts.json がゼロ埋め破損した再現
+        std::fs::write(dir.join("posts.json"), vec![0u8; 2048]).unwrap();
+        let b = rec("UgkxB", "https://yt3.ggpht.com/bbb");
+        // .bak から既存1件が復旧し、新規と合わせて2件になる
+        assert_eq!(merge_and_write(&dir, &[b]).unwrap(), 2);
+        let text = std::fs::read_to_string(dir.join("posts.json")).unwrap();
+        assert!(text.contains("UgkxA") && text.contains("UgkxB"));
+        // 壊れたファイルは退避されている
+        let quarantined = std::fs::read_dir(&dir)
+            .unwrap()
+            .flatten()
+            .filter(|e| e.file_name().to_string_lossy().contains(".corrupt-"))
+            .count();
+        assert_eq!(quarantined, 1);
+        // 空レコードで既存を潰さない
+        assert_eq!(merge_and_write(&dir, &[]).unwrap(), 2);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

@@ -1,8 +1,10 @@
 //! 設定・登録チャンネル・ジョブ進捗の永続化。
 //!
 //! PC再起動後も続きから再開できるよう、状態をJSONファイルに保存する。
-//! 書き込みは一時ファイル→renameのアトミック方式で、直前の正常な状態を
-//! `.bak` としても残す。Cookie等の認証情報は一切保存しない。
+//! 書き込みは一時ファイル→fsync→write-through置換の耐久方式で、
+//! `.bak`（最新ミラー）と `.bak2`（直前世代）も同じ方式で残す。
+//! 本体が壊れた場合はバックアップから復旧し、壊れたファイルは退避する。
+//! Cookie等の認証情報は一切保存しない。
 
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -245,43 +247,196 @@ pub fn state_path() -> PathBuf {
     PathBuf::from("youtube-community-downloader-state.json")
 }
 
-pub fn load_state() -> PersistedState {
-    let path = state_path();
-    for candidate in [path.clone(), path.with_extension("json.bak")] {
-        if let Ok(text) = std::fs::read_to_string(&candidate) {
-            if let Ok(state) =
-                serde_json::from_str::<PersistedState>(text.trim_start_matches('\u{feff}'))
-            {
-                return state;
+/// 状態ファイルの読み込み結果。復旧・退避が起きた場合は
+/// ユーザーへ知らせるための説明文（日本語）が付く。
+pub struct LoadedState {
+    pub state: PersistedState,
+    pub notice: Option<String>,
+}
+
+fn parse_state_bytes(bytes: &[u8]) -> Option<PersistedState> {
+    let text = std::str::from_utf8(bytes).ok()?;
+    serde_json::from_str::<PersistedState>(text.trim_start_matches('\u{feff}')).ok()
+}
+
+enum Candidate {
+    Missing,
+    Valid(Box<PersistedState>),
+    Corrupt,
+}
+
+fn read_candidate(path: &std::path::Path) -> Candidate {
+    match std::fs::read(path) {
+        Ok(bytes) => match parse_state_bytes(&bytes) {
+            Some(state) => Candidate::Valid(Box::new(state)),
+            None => Candidate::Corrupt,
+        },
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Candidate::Missing,
+        Err(_) => Candidate::Corrupt,
+    }
+}
+
+/// 状態を読み込む。本体が壊れている・消えている場合は
+/// `.bak`（最新ミラー）→ `.bak2`（直前世代）の順に復旧し、
+/// 壊れたファイルは `.corrupt-<日時>` へ退避して上書きで消さない。
+///
+/// 本体が「正常だが登録チャンネルが空」で `.bak` に登録がある場合は、
+/// 旧版の空上書き（フリーズ後の空扱い保存）を疑って `.bak` から復旧する。
+/// 明示的な全削除では `.bak` も空になるため、その場合は空を尊重する。
+pub fn load_state_with_report() -> LoadedState {
+    load_state_from(&state_path())
+}
+
+pub fn load_state_from(path: &std::path::Path) -> LoadedState {
+    // 状態ファイルは重複排除インデックスで数MBになるため、
+    // バックアップは必要なときだけ読む（通常起動は本体のみ）。
+    let bak = crate::durable::backup_path(path);
+    let bak2 = crate::durable::backup2_path(path);
+    let mut notices: Vec<String> = Vec::new();
+
+    let quarantine = |notices: &mut Vec<String>, cand_path: &std::path::Path, label: &str| {
+        match crate::durable::quarantine_corrupt(cand_path) {
+            Some(dest) => notices.push(format!(
+                "{label}が壊れていたため {} へ退避しました",
+                dest.display()
+            )),
+            None => notices.push(format!("{label}が壊れていて読み込めませんでした")),
+        }
+    };
+
+    let chosen = match read_candidate(path) {
+        Candidate::Valid(state) if !state.settings.channels.is_empty() => Some(*state),
+        Candidate::Valid(state) => {
+            // 本体は正常でも登録が空で .bak に登録がある場合は空上書きを疑う。
+            // 明示的な全削除では .bak も空になるため、その場合は空を尊重する。
+            match read_candidate(&bak) {
+                Candidate::Valid(bak_state) if !bak_state.settings.channels.is_empty() => {
+                    notices.push(format!(
+                        "登録チャンネルが空になっていたため、バックアップから{}件を復旧しました",
+                        bak_state.settings.channels.len()
+                    ));
+                    Some(*bak_state)
+                }
+                Candidate::Corrupt => {
+                    quarantine(&mut notices, &bak, "状態バックアップ(.bak)");
+                    Some(*state)
+                }
+                _ => Some(*state),
+            }
+        }
+        main => {
+            if matches!(main, Candidate::Corrupt) {
+                quarantine(&mut notices, path, "状態ファイル");
+            }
+            match read_candidate(&bak) {
+                Candidate::Valid(state) => {
+                    notices.push(format!(
+                        "状態ファイルをバックアップ(.bak)から復旧しました（登録チャンネル{}件）",
+                        state.settings.channels.len()
+                    ));
+                    Some(*state)
+                }
+                bak_c => {
+                    if matches!(bak_c, Candidate::Corrupt) {
+                        quarantine(&mut notices, &bak, "状態バックアップ(.bak)");
+                    }
+                    match read_candidate(&bak2) {
+                        Candidate::Valid(state) => {
+                            notices.push(format!(
+                                "状態ファイルを直前世代のバックアップ(.bak2)から復旧しました（登録チャンネル{}件）",
+                                state.settings.channels.len()
+                            ));
+                            Some(*state)
+                        }
+                        bak2_c => {
+                            if matches!(bak2_c, Candidate::Corrupt) {
+                                quarantine(&mut notices, &bak2, "状態バックアップ(.bak2)");
+                            }
+                            None
+                        }
+                    }
+                }
+            }
+        }
+    };
+
+    match chosen {
+        Some(state) => LoadedState {
+            state,
+            notice: if notices.is_empty() {
+                None
+            } else {
+                Some(notices.join("。"))
+            },
+        },
+        None => {
+            if !notices.is_empty() {
+                notices.push(
+                    "復旧できる状態が無かったため、初期状態で開始します（壊れたファイルは退避済みです）"
+                        .to_string(),
+                );
+            }
+            LoadedState {
+                state: PersistedState::default(),
+                notice: if notices.is_empty() {
+                    None
+                } else {
+                    Some(notices.join("。"))
+                },
             }
         }
     }
-    PersistedState::default()
 }
 
-/// アトミックに保存する（一時ファイルに書いてrename、旧ファイルは.bakへ）。
+pub fn load_state() -> PersistedState {
+    load_state_with_report().state
+}
+
+/// アトミックかつ耐久的に保存する（一時ファイル→fsync→write-through置換。
+/// `.bak` 最新ミラーと `.bak2` 直前世代も同じ方式で書く）。
+///
+/// 登録チャンネルが空の状態で、既存ファイル（本体/.bak/.bak2）に
+/// 登録がある場合は保存を拒否する（フリーズ後の空扱い上書き防止）。
+/// ユーザーの明示的な全削除は `save_state_allow_empty_channels` を使う。
 pub fn save_state(state: &PersistedState) -> Result<(), String> {
-    let path = state_path();
-    save_state_to(&path, state)
+    save_state_to(&state_path(), state)
+}
+
+/// 明示的な全削除など、登録チャンネルを空にすることが意図的な場合の保存。
+pub fn save_state_allow_empty_channels(state: &PersistedState) -> Result<(), String> {
+    save_state_to_inner(&state_path(), state, true)
 }
 
 pub fn save_state_to(path: &std::path::Path, state: &PersistedState) -> Result<(), String> {
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent).map_err(|e| format!("状態フォルダ作成失敗: {e}"))?;
+    save_state_to_inner(path, state, false)
+}
+
+fn save_state_to_inner(
+    path: &std::path::Path,
+    state: &PersistedState,
+    allow_empty_channels: bool,
+) -> Result<(), String> {
+    if state.settings.channels.is_empty() && !allow_empty_channels {
+        for candidate in [
+            path.to_path_buf(),
+            crate::durable::backup_path(path),
+            crate::durable::backup2_path(path),
+        ] {
+            if let Candidate::Valid(existing) = read_candidate(&candidate) {
+                if !existing.settings.channels.is_empty() {
+                    return Err(format!(
+                        "登録チャンネル{}件が消える保存を止めました（{} に登録が残っています）",
+                        existing.settings.channels.len(),
+                        candidate.display()
+                    ));
+                }
+            }
+        }
     }
     let text = serde_json::to_string(state).map_err(|e| format!("状態の直列化失敗: {e}"))?;
-    let tmp = path.with_extension("json.tmp");
-    std::fs::write(&tmp, &text).map_err(|e| format!("状態書き込み失敗: {e}"))?;
-    if path.exists() {
-        let _ = std::fs::copy(path, path.with_extension("json.bak"));
-    }
-    // Windowsではrename先が存在すると失敗するため、先に消す
-    #[cfg(target_os = "windows")]
-    {
-        let _ = std::fs::remove_file(path);
-    }
-    std::fs::rename(&tmp, path).map_err(|e| format!("状態ファイル置換失敗: {e}"))?;
-    Ok(())
+    crate::durable::write_with_backups(path, text.as_bytes(), &|bytes| {
+        parse_state_bytes(bytes).is_some()
+    })
 }
 
 #[cfg(test)]
@@ -393,6 +548,152 @@ mod tests {
             DEFAULT_PARALLEL_DOWNLOADS
         );
         assert!(state.job.is_some());
+    }
+
+    fn state_with_channels(inputs: &[&str]) -> PersistedState {
+        let mut state = PersistedState::default();
+        for input in inputs {
+            state
+                .settings
+                .channels
+                .push(RegisteredChannel::new(input.to_string()));
+        }
+        state
+    }
+
+    fn fresh_dir(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "ycd-state-{name}-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn zero_filled_main_recovers_from_bak_and_quarantines() {
+        // フリーズで本体がゼロ埋め破損した再現
+        let dir = fresh_dir("zero");
+        let path = dir.join("state.json");
+        save_state_to(&path, &state_with_channels(&["@A", "@B"])).unwrap();
+        std::fs::write(&path, vec![0u8; 4096]).unwrap();
+        let loaded = load_state_from(&path);
+        assert_eq!(loaded.state.settings.channels.len(), 2);
+        assert!(loaded.notice.is_some());
+        // 壊れた本体は退避され、上書きで消えていない
+        let quarantined: Vec<_> = std::fs::read_dir(&dir)
+            .unwrap()
+            .flatten()
+            .filter(|e| e.file_name().to_string_lossy().contains(".corrupt-"))
+            .collect();
+        assert_eq!(quarantined.len(), 1);
+        assert_eq!(
+            std::fs::read(quarantined[0].path()).unwrap(),
+            vec![0u8; 4096]
+        );
+        // 復旧後の保存で本体が正常に戻る
+        save_state_to(&path, &loaded.state).unwrap();
+        assert_eq!(load_state_from(&path).state.settings.channels.len(), 2);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn missing_main_recovers_from_bak() {
+        // 旧方式の「消してからrename」の窓で本体が消えた再現
+        let dir = fresh_dir("missing");
+        let path = dir.join("state.json");
+        save_state_to(&path, &state_with_channels(&["@A"])).unwrap();
+        std::fs::remove_file(&path).unwrap();
+        let loaded = load_state_from(&path);
+        assert_eq!(loaded.state.settings.channels.len(), 1);
+        assert!(loaded.notice.is_some());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn corrupt_main_and_bak_recover_from_bak2() {
+        let dir = fresh_dir("bak2");
+        let path = dir.join("state.json");
+        save_state_to(&path, &state_with_channels(&["@A"])).unwrap();
+        save_state_to(&path, &state_with_channels(&["@A", "@B"])).unwrap();
+        std::fs::write(&path, b"{broken").unwrap();
+        std::fs::write(crate::durable::backup_path(&path), vec![0u8; 64]).unwrap();
+        let loaded = load_state_from(&path);
+        // .bak2 は直前世代（@A のみ）
+        assert_eq!(loaded.state.settings.channels.len(), 1);
+        assert!(loaded.notice.is_some());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn all_corrupt_quarantines_and_starts_empty_without_overwriting() {
+        let dir = fresh_dir("allcorrupt");
+        let path = dir.join("state.json");
+        save_state_to(&path, &state_with_channels(&["@A"])).unwrap();
+        std::fs::write(&path, vec![0u8; 32]).unwrap();
+        std::fs::write(crate::durable::backup_path(&path), b"nope").unwrap();
+        let loaded = load_state_from(&path);
+        assert!(loaded.state.settings.channels.is_empty());
+        assert!(loaded.notice.is_some());
+        // 壊れたファイルは退避済みで、その後の保存でも消えない
+        save_state_to(&path, &loaded.state).unwrap();
+        let quarantined = std::fs::read_dir(&dir)
+            .unwrap()
+            .flatten()
+            .filter(|e| e.file_name().to_string_lossy().contains(".corrupt-"))
+            .count();
+        assert_eq!(quarantined, 2);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn empty_save_is_refused_when_registered_channels_exist() {
+        let dir = fresh_dir("guard");
+        let path = dir.join("state.json");
+        save_state_to(&path, &state_with_channels(&["@A", "@B"])).unwrap();
+        // 空状態の保存は拒否され、ファイルは変わらない
+        let err = save_state_to(&path, &PersistedState::default()).unwrap_err();
+        assert!(err.contains("消える保存を止めました"));
+        assert_eq!(load_state_from(&path).state.settings.channels.len(), 2);
+        // 本体が壊れていても .bak に登録があれば空保存は拒否される
+        std::fs::write(&path, vec![0u8; 16]).unwrap();
+        assert!(save_state_to(&path, &PersistedState::default()).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn explicit_delete_all_is_allowed_and_respected() {
+        let dir = fresh_dir("deleteall");
+        let path = dir.join("state.json");
+        save_state_to(&path, &state_with_channels(&["@A"])).unwrap();
+        // 明示的な全削除は保存でき、次回読み込みでも空のまま
+        // （.bak2 の直前世代から勝手に復活しない）
+        save_state_to_inner(&path, &PersistedState::default(), true).unwrap();
+        let loaded = load_state_from(&path);
+        assert!(loaded.state.settings.channels.is_empty());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn valid_empty_main_with_nonempty_bak_recovers_channels() {
+        // 旧版が空状態で上書きしてしまった後の再現
+        let dir = fresh_dir("emptyoverwrite");
+        let path = dir.join("state.json");
+        save_state_to(&path, &state_with_channels(&["@A", "@B", "@C"])).unwrap();
+        // 本体だけ空JSONに差し替える（.bak には登録が残っている）
+        std::fs::write(
+            &path,
+            serde_json::to_string(&PersistedState::default()).unwrap(),
+        )
+        .unwrap();
+        let loaded = load_state_from(&path);
+        assert_eq!(loaded.state.settings.channels.len(), 3);
+        assert!(loaded.notice.is_some());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

@@ -18,7 +18,8 @@ use youtube_community_downloader::format::{
 use youtube_community_downloader::i18n::{locale_info, LanguageSetting, Translations};
 use youtube_community_downloader::job::{resume_job, run_job, unfinished_job_info};
 use youtube_community_downloader::state::{
-    load_state, save_state, RegisteredChannel, Settings, ThemeSetting,
+    load_state, load_state_with_report, save_state, save_state_allow_empty_channels, state_path,
+    RegisteredChannel, Settings, ThemeSetting,
 };
 use youtube_community_downloader::{
     normalize_output_setting, resolve_output_dir, ChannelProfile, Event, JobConfig, Stats,
@@ -65,9 +66,8 @@ fn main() -> eframe::Result<()> {
         options,
         Box::new(|cc| {
             startup_log("creator called");
-            setup_fonts(&cc.egui_ctx);
+            let app = App::new(&cc.egui_ctx);
             startup_log("fonts done");
-            let app = App::new();
             startup_log("app created");
             Ok(Box::new(app))
         }),
@@ -90,47 +90,105 @@ fn app_icon() -> Arc<egui::IconData> {
 }
 
 /// フォントを登録する。
-/// 先頭は同梱の Noto Sans JP サブセット（日本語）。続けて Windows の
-/// システムフォントをフォールバックとして読み込み、多言語（中国語・韓国語・
-/// キリル・ギリシャ・ヘブライ・アラビア・インド系・タイ・ミャンマー・
-/// エチオピア文字等）が豆腐にならないようにする。
+///
+/// 表示言語に合ったフォントを最優先にする。日本語表示では游ゴシックを
+/// 先頭に置き、日本語も英数字・記号も同じフォントで描く
+/// （同梱 Noto Sans JP サブセットは日本語のみで英数字が無く、
+/// 英数字だけ別フォントになってベースラインや大きさがずれて見えた）。
+/// 中国語・韓国語・アラビア語・インド系・タイ語等も、それぞれの
+/// システムフォントを先頭にして混在文を揃える。残りはフォールバック
+/// として後ろに並べ、他言語のチャンネル名等も豆腐にならないようにする。
 /// 読めないフォントは黙って飛ばし、従来フォントで表示する（落ちない）。
-fn setup_fonts(ctx: &egui::Context) {
-    let mut fonts = egui::FontDefinitions::default();
-    fonts.font_data.insert(
-        "noto-jp".to_string(),
-        egui::FontData::from_static(include_bytes!("../assets/NotoSansJP-subset.otf")).into(),
-    );
-    let mut fallback_names: Vec<String> = vec!["noto-jp".to_string()];
-    for (name, file) in SYSTEM_FALLBACK_FONTS {
-        if let Some(data) = load_system_font(file) {
+fn setup_fonts(ctx: &egui::Context, locale: &str) {
+    use std::sync::OnceLock;
+    static BASE: OnceLock<egui::FontDefinitions> = OnceLock::new();
+    let mut fonts = BASE
+        .get_or_init(|| {
+            let mut fonts = egui::FontDefinitions::default();
+            fonts.font_data.insert(
+                "noto-jp".to_string(),
+                egui::FontData::from_static(include_bytes!("../assets/NotoSansJP-subset.otf"))
+                    .into(),
+            );
+            for (name, file) in SYSTEM_FALLBACK_FONTS {
+                if let Some(data) = load_system_font(file) {
+                    fonts
+                        .font_data
+                        .insert(name.to_string(), egui::FontData::from_owned(data).into());
+                    startup_log(&format!("font loaded: {file}"));
+                } else {
+                    startup_log(&format!("font not found (skip): {file}"));
+                }
+            }
             fonts
-                .font_data
-                .insert(name.to_string(), egui::FontData::from_owned(data).into());
-            fallback_names.push(name.to_string());
-            startup_log(&format!("font loaded: {file}"));
-        } else {
-            startup_log(&format!("font not found (skip): {file}"));
+        })
+        .clone();
+
+    // 読み込み済みフォントの既定順（フォールバック列）
+    let mut chain: Vec<String> = vec!["noto-jp".to_string()];
+    for (name, _) in SYSTEM_FALLBACK_FONTS {
+        if fonts.font_data.contains_key(*name) {
+            chain.push(name.to_string());
         }
     }
+    // 表示言語の主フォントを先頭へ
+    let primary: &[&str] = match locale {
+        "ja_jp" => &["yu-gothic", "meiryo", "noto-jp"],
+        "zh_cn" => &["ms-yahei", "yu-gothic", "noto-jp"],
+        "zh_tw" => &["ms-jhenghei", "yu-gothic", "noto-jp"],
+        "ko_kr" => &["malgun-gothic", "yu-gothic", "noto-jp"],
+        "ar_sa" | "fa_ir" | "ps_af" | "ur_pk" => &["tahoma", "segoe-ui", "yu-gothic", "noto-jp"],
+        "he_il" => &["segoe-ui", "arial", "yu-gothic", "noto-jp"],
+        "hi_in" | "mr_in" | "bn_bd" | "gu_in" | "kn_in" | "ml_in" | "or_in" | "ta_in" | "te_in" => {
+            &["nirmala-ui", "segoe-ui", "yu-gothic", "noto-jp"]
+        }
+        "th_th" => &[
+            "leelawadee-ui",
+            "tahoma",
+            "segoe-ui",
+            "yu-gothic",
+            "noto-jp",
+        ],
+        "my_mm" => &["myanmar-text", "segoe-ui", "yu-gothic", "noto-jp"],
+        "am_et" => &["ebrima", "segoe-ui", "yu-gothic", "noto-jp"],
+        _ => &["segoe-ui", "yu-gothic", "noto-jp"],
+    };
+    let mut ordered: Vec<String> = Vec::new();
+    for name in primary {
+        if chain.iter().any(|c| c == name) && !ordered.iter().any(|o| o == name) {
+            ordered.push(name.to_string());
+        }
+    }
+    for name in &chain {
+        if !ordered.contains(name) {
+            ordered.push(name.clone());
+        }
+    }
+    startup_log(&format!(
+        "font priority ({locale}): {}",
+        ordered.join(" > ")
+    ));
+
     for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
         let list = fonts.families.entry(family).or_default();
-        // 既定フォントの前にフォールバック列を差し込む
-        for (i, name) in fallback_names.iter().enumerate() {
+        // 既定フォントの前に、言語別に並べ替えた列を差し込む
+        for (i, name) in ordered.iter().enumerate() {
             list.insert(i, name.clone());
         }
     }
     ctx.set_fonts(fonts);
 }
 
-/// Windowsシステムフォントのフォールバック候補（登録名, ファイル名）。
+/// Windowsシステムフォントの候補（登録名, ファイル名）。
 /// TTCは先頭フェイス（通常Regular）を使う。
 const SYSTEM_FALLBACK_FONTS: &[(&str, &str)] = &[
-    ("segoe-ui", "segoeui.ttf"), // ラテン・キリル・ギリシャ・ヘブライ・アラビア等
-    ("tahoma", "tahoma.ttf"),    // アラビア・タイ等の補助
-    ("arial", "arial.ttf"),      // ラテン・キリル・ギリシャ・ヘブライ・アラビア
-    ("ms-yahei", "msyh.ttc"),    // 中国語（簡体字）
-    ("ms-jhenghei", "msjh.ttc"), // 中国語（繁体字）
+    ("yu-gothic", "YuGothM.ttc"), // 日本語＋英数字（日本語表示の主フォント）
+    ("meiryo", "meiryo.ttc"),     // 日本語の予備
+    ("segoe-ui", "segoeui.ttf"),  // ラテン・キリル・ギリシャ・ヘブライ・アラビア等
+    ("tahoma", "tahoma.ttf"),     // アラビア・タイ等の補助
+    ("arial", "arial.ttf"),       // ラテン・キリル・ギリシャ・ヘブライ・アラビア
+    ("ms-yahei", "msyh.ttc"),     // 中国語（簡体字）
+    ("ms-jhenghei", "msjh.ttc"),  // 中国語（繁体字）
     ("malgun-gothic", "malgun.ttf"), // 韓国語
     ("nirmala-ui", "Nirmala.ttc"), // デーヴァナーガリー・ベンガル・タミル・テルグ・
     // カンナダ・マラヤーラム・グジャラート・オディア等インド系
@@ -236,8 +294,10 @@ struct App {
 }
 
 impl App {
-    fn new() -> Self {
-        let state = load_state();
+    fn new(ctx: &egui::Context) -> Self {
+        let loaded = load_state_with_report();
+        let recovery_notice = loaded.notice.clone();
+        let state = loaded.state;
         let mut settings = state.settings;
         settings.formats = settings.formats.clone().normalized();
         settings.parallel_downloads =
@@ -256,6 +316,7 @@ impl App {
         settings.recent_output_dirs.dedup();
         let unfinished = unfinished_job_info();
         let i18n = Translations::load(settings.language);
+        setup_fonts(ctx, i18n.locale());
         let mut app = Self {
             settings,
             i18n,
@@ -297,6 +358,11 @@ impl App {
             profile_fetching: HashSet::new(),
             profile_attempted: HashSet::new(),
         };
+        if let Some(notice) = recovery_notice {
+            app.log.push_str(&notice);
+            app.log.push('\n');
+            app.status_raw = Some(notice);
+        }
         app.refresh_ffmpeg_status();
         app.refresh_thumbs();
         app
@@ -345,20 +411,41 @@ impl App {
     }
 
     /// 言語設定を変更して即時反映する（設定は保存）。
-    fn apply_language(&mut self, setting: LanguageSetting) {
+    fn apply_language(&mut self, ctx: &egui::Context, setting: LanguageSetting) {
         self.settings.language = setting;
         self.i18n = Translations::load(setting);
+        setup_fonts(ctx, self.i18n.locale());
         self.persist_settings();
     }
 
     /// 設定を保存する（実行中はワーカースレッドと競合するため保存しない）。
-    fn persist_settings(&self) {
+    /// 保存に失敗した場合はログとステータスに表示する（黙って消えない）。
+    fn persist_settings(&mut self) {
+        self.persist_settings_inner(false);
+    }
+
+    /// 登録チャンネルの明示的な削除を保存する（全削除で空になる場合も許可）。
+    fn persist_settings_after_delete(&mut self) {
+        self.persist_settings_inner(true);
+    }
+
+    fn persist_settings_inner(&mut self, allow_empty_channels: bool) {
         if self.running {
             return;
         }
         let mut state = load_state();
         state.settings = self.settings.clone();
-        let _ = save_state(&state);
+        let result = if allow_empty_channels {
+            save_state_allow_empty_channels(&state)
+        } else {
+            save_state(&state)
+        };
+        if let Err(e) = result {
+            let msg = format!("設定の保存に失敗: {e}");
+            self.log.push_str(&msg);
+            self.log.push('\n');
+            self.status_raw = Some(msg);
+        }
     }
 
     fn note_recent_output(&mut self) {
@@ -1695,6 +1782,7 @@ impl App {
             });
 
         let mut changed = false;
+        let mut deleted = false;
         if let Some(i) = toggle_idx {
             if let Some(ch) = self.settings.channels.get_mut(i) {
                 ch.enabled = !ch.enabled;
@@ -1705,9 +1793,12 @@ impl App {
             if i < self.settings.channels.len() {
                 self.settings.channels.remove(i);
                 changed = true;
+                deleted = true;
             }
         }
-        if changed {
+        if deleted {
+            self.persist_settings_after_delete();
+        } else if changed {
             self.persist_settings();
         }
     }
@@ -1902,7 +1993,7 @@ impl App {
                                         }
                                     });
                                 if lang != self.settings.language {
-                                    self.apply_language(lang);
+                                    self.apply_language(&ui.ctx().clone(), lang);
                                 }
                                 ui.label(
                                     egui::RichText::new(tr.tf(
@@ -2007,14 +2098,19 @@ impl App {
                     ui.horizontal(|ui| {
                         ui.label(tr.t("download.parallel"));
                         let before = self.settings.parallel_downloads;
-                        ui.add_enabled(
+                        let resp = ui.add_enabled(
                             !self.running,
                             egui::Slider::new(
                                 &mut self.settings.parallel_downloads,
                                 1..=youtube_community_downloader::state::MAX_PARALLEL_DOWNLOADS,
                             ),
                         );
-                        if self.settings.parallel_downloads != before && !self.running {
+                        // ドラッグ中は毎フレーム保存しない（状態ファイルが
+                        // 大きい場合に重くなるため、離したときに保存する）
+                        if self.settings.parallel_downloads != before
+                            && !self.running
+                            && !resp.dragged()
+                        {
                             self.persist_settings();
                         }
                     });
@@ -2106,6 +2202,20 @@ impl App {
                     if self.settings.formats != before && !self.running {
                         self.persist_settings();
                     }
+                });
+                ui.add_space(8.0);
+
+                // データ（状態ファイルの場所と登録件数。復旧時の確認用）
+                card(ui, |ui| {
+                    group_heading(ui, &tr.t("settings.data_title"));
+                    ui.label(tr.tf(
+                        "settings.data_info",
+                        &[
+                            ("count", self.settings.channels.len().to_string()),
+                            ("path", state_path().display().to_string()),
+                        ],
+                    ));
+                    support_text(ui, &tr.t("settings.data_note"));
                 });
             });
     }
