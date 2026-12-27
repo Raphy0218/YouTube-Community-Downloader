@@ -9,7 +9,10 @@ use serde_json::Value;
 use std::collections::HashSet;
 use std::time::Duration;
 
-use crate::urlx::{channel_posts_url, to_original_size};
+use crate::urlx::{
+    canonical_channel_input, channel_posts_url, decode_display_text, normalize_handle,
+    to_original_size,
+};
 use crate::Event;
 
 pub const USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 \
@@ -50,9 +53,9 @@ impl ChannelInfo {
     /// 登録チャンネル保存用のプロフィールへ変換する。
     pub fn profile(&self, input: &str) -> crate::ChannelProfile {
         crate::ChannelProfile {
-            input: input.to_string(),
-            handle: self.handle.clone(),
-            display_name: self.name.clone(),
+            input: canonical_channel_input(input),
+            handle: normalize_handle(&self.handle),
+            display_name: decode_display_text(&self.name),
             channel_id: self.id.clone(),
             avatar_url: self.avatar_url.clone(),
             banner_url: self.banner_url.clone(),
@@ -191,7 +194,8 @@ fn channel_info(data: &Value, input: &str) -> ChannelInfo {
                 .map(str::to_string)
         })
         .or_else(|| find_first_string(&header, "title"))
-        .unwrap_or_else(|| input.trim().to_string());
+        .map(|name| decode_display_text(&name))
+        .unwrap_or_else(|| canonical_channel_input(input));
     let id = meta
         .and_then(|m| m.get("externalId"))
         .and_then(|v| v.as_str())
@@ -240,12 +244,15 @@ fn sources_of(value: Option<&Value>) -> Option<String> {
 }
 
 /// ユーザー名（@handle）を取り出す。
-/// 優先順: metadataのownerUrls/vanityChannelUrl → ヘッダーの
-/// contentMetadataViewModel（@handle表示）→ 旧c4ヘッダーの
-/// channelHandleText → microformatのtwitterSiteHandle。
+/// 優先順: metadataのownerUrls/vanityChannelUrl → microformatの
+/// urlCanonical → ヘッダーのcontentMetadataViewModel（@handle表示）→
+/// 旧c4ヘッダーのchannelHandleText → microformatのtwitterSiteHandle。
+///
+/// URL由来のハンドルは日本語等だとパーセントエンコード形
+/// （`@%E3%82%86...`）で返るため、どの経路でもデコードして返す（v1.3.2）。
 fn extract_handle(data: &Value, header: &Value, meta: Option<&Value>) -> String {
+    let mut urls: Vec<String> = Vec::new();
     if let Some(meta) = meta {
-        let mut urls: Vec<String> = Vec::new();
         if let Some(owner_urls) = meta.get("ownerUrls").and_then(|v| v.as_array()) {
             urls.extend(
                 owner_urls
@@ -256,15 +263,23 @@ fn extract_handle(data: &Value, header: &Value, meta: Option<&Value>) -> String 
         if let Some(vanity) = meta.get("vanityChannelUrl").and_then(|v| v.as_str()) {
             urls.push(vanity.to_string());
         }
-        for url in &urls {
-            if let Some(pos) = url.find("/@") {
-                let handle: String = url[pos + 2..]
-                    .chars()
-                    .take_while(|c| !matches!(c, '/' | '?' | '#'))
-                    .collect();
-                if !handle.is_empty() {
-                    return format!("@{handle}");
-                }
+    }
+    if let Some(canonical) = data
+        .get("microformat")
+        .and_then(|m| m.get("microformatDataRenderer"))
+        .and_then(|m| m.get("urlCanonical"))
+        .and_then(|v| v.as_str())
+    {
+        urls.push(canonical.to_string());
+    }
+    for url in &urls {
+        if let Some(pos) = url.find("/@") {
+            let handle: String = url[pos + 2..]
+                .chars()
+                .take_while(|c| !matches!(c, '/' | '?' | '#'))
+                .collect();
+            if !handle.is_empty() {
+                return normalize_handle(&handle);
             }
         }
     }
@@ -281,7 +296,7 @@ fn extract_handle(data: &Value, header: &Value, meta: Option<&Value>) -> String 
                         {
                             let content = content.trim();
                             if content.starts_with('@') && !content.contains(char::is_whitespace) {
-                                return content.to_string();
+                                return normalize_handle(content);
                             }
                         }
                     }
@@ -298,13 +313,13 @@ fn extract_handle(data: &Value, header: &Value, meta: Option<&Value>) -> String 
                 .collect();
             let text = text.trim();
             if text.starts_with('@') {
-                return text.to_string();
+                return normalize_handle(text);
             }
         }
         if let Some(s) = handle_text.get("simpleText").and_then(|v| v.as_str()) {
             let s = s.trim();
             if s.starts_with('@') {
-                return s.to_string();
+                return normalize_handle(s);
             }
         }
     }
@@ -316,7 +331,7 @@ fn extract_handle(data: &Value, header: &Value, meta: Option<&Value>) -> String 
     {
         let handle = handle.trim();
         if handle.starts_with('@') {
-            return handle.to_string();
+            return normalize_handle(handle);
         }
     }
     String::new()
@@ -766,6 +781,44 @@ mod tests {
         assert_eq!(
             info.banner_url,
             "https://yt3.googleusercontent.com/ban=w1280"
+        );
+    }
+
+    #[test]
+    fn extract_japanese_handle_from_encoded_urls() {
+        // ownerUrls / vanityChannelUrl / urlCanonical が
+        // パーセントエンコード形でもデコードして返す（v1.3.2）
+        let encoded = "%E3%82%86%E3%82%8B%E8%A8%80%E8%AA%9E%E5%AD%A6%E3%83%A9%E3%82%B8%E3%82%AA";
+        let data = serde_json::json!({
+            "metadata": {"channelMetadataRenderer": {
+                "title": "ゆる言語学ラジオ",
+                "externalId": "UCxxxxxxxxxxxxxxxxxxxxxx",
+                "ownerUrls": [format!("http://www.youtube.com/@{encoded}")],
+                "vanityChannelUrl": format!("http://www.youtube.com/@{encoded}")
+            }},
+            "microformat": {"microformatDataRenderer": {
+                "urlCanonical": format!("https://www.youtube.com/@{encoded}")
+            }},
+            "header": {}
+        });
+        let info = channel_info(&data, "@ゆる言語学ラジオ");
+        assert_eq!(info.handle, "@ゆる言語学ラジオ");
+        assert_eq!(info.name, "ゆる言語学ラジオ");
+        let profile = info.profile(&format!("https://www.youtube.com/@{encoded}"));
+        assert_eq!(profile.handle, "@ゆる言語学ラジオ");
+        assert_eq!(profile.input, "@ゆる言語学ラジオ");
+        assert_eq!(profile.display_name, "ゆる言語学ラジオ");
+
+        // urlCanonical だけでも取れる
+        let data2 = serde_json::json!({
+            "microformat": {"microformatDataRenderer": {
+                "urlCanonical": format!("https://www.youtube.com/@{encoded}")
+            }},
+            "header": {}
+        });
+        assert_eq!(
+            channel_info(&data2, "UCxxxxxxxxxxxxxxxxxxxxxx").handle,
+            "@ゆる言語学ラジオ"
         );
     }
 

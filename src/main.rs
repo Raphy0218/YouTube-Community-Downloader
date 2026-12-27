@@ -514,7 +514,10 @@ impl App {
             .filter(|l| !l.is_empty())
             .collect();
         for input in &channels {
-            if !self.settings.channels.iter().any(|c| &c.input == input) {
+            if !self.settings.channels.iter().any(|c| {
+                youtube_community_downloader::urlx::channel_input_key(&c.input)
+                    == youtube_community_downloader::urlx::channel_input_key(input)
+            }) {
                 self.settings
                     .channels
                     .push(RegisteredChannel::new(input.clone()));
@@ -634,9 +637,12 @@ impl App {
     /// 取得したプロフィールを登録チャンネルへ反映する（v1.3.0）。
     fn apply_channel_profile(&mut self, profile: &ChannelProfile) {
         let pos = self.settings.channels.iter().position(|c| {
-            c.input == profile.input
+            youtube_community_downloader::urlx::channel_input_key(&c.input)
+                == youtube_community_downloader::urlx::channel_input_key(&profile.input)
                 || (!profile.channel_id.is_empty() && c.channel_id == profile.channel_id)
-                || (!profile.handle.is_empty() && c.handle.eq_ignore_ascii_case(&profile.handle))
+                || (!profile.handle.is_empty()
+                    && youtube_community_downloader::urlx::handle_key(&c.handle)
+                        == youtube_community_downloader::urlx::handle_key(&profile.handle))
         });
         match pos {
             Some(i) => self.settings.channels[i].apply_profile(profile),
@@ -1723,7 +1729,11 @@ impl App {
                     || enter
                 {
                     let input = self.new_channel.trim().to_string();
-                    if !input.is_empty() && !self.settings.channels.iter().any(|c| c.input == input)
+                    if !input.is_empty()
+                        && !self.settings.channels.iter().any(|c| {
+                            youtube_community_downloader::urlx::channel_input_key(&c.input)
+                                == youtube_community_downloader::urlx::channel_input_key(&input)
+                        })
                     {
                         self.settings
                             .channels

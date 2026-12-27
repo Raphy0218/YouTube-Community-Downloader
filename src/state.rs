@@ -34,7 +34,8 @@ pub struct RegisteredChannel {
 impl RegisteredChannel {
     pub fn new(input: String) -> Self {
         Self {
-            input,
+            // 保存形はデコード済み正規形にそろえる（v1.3.2）
+            input: crate::urlx::canonical_channel_input(&input),
             enabled: true,
             handle: String::new(),
             display_name: String::new(),
@@ -53,10 +54,10 @@ impl RegisteredChannel {
     /// 取得したプロフィールを反映する。空の項目は既存値を消さない。
     pub fn apply_profile(&mut self, profile: &crate::ChannelProfile) {
         if !profile.handle.is_empty() {
-            self.handle = profile.handle.clone();
+            self.handle = crate::urlx::normalize_handle(&profile.handle);
         }
         if !profile.display_name.is_empty() {
-            self.display_name = profile.display_name.clone();
+            self.display_name = crate::urlx::decode_display_text(&profile.display_name);
         }
         if !profile.channel_id.is_empty() {
             self.channel_id = profile.channel_id.clone();
@@ -68,6 +69,133 @@ impl RegisteredChannel {
             self.banner_url = profile.banner_url.clone();
         }
     }
+}
+
+/// 旧版で保存されたパーセントエンコード形のユーザー名等を
+/// デコード済みの形へ移行し、エンコード形とデコード形で
+/// 二重登録になっていたものは情報の多い方へ統合する（v1.3.2）。
+/// 変更があった場合は説明文を返す。実ファイルの書き換えは
+/// 次回の通常保存に任せる（読み込みだけでは書き換えない）。
+pub fn migrate_encoded_handles(state: &mut PersistedState) -> Option<String> {
+    let mut changed = false;
+    for channel in &mut state.settings.channels {
+        let input = crate::urlx::canonical_channel_input(&channel.input);
+        if input != channel.input {
+            channel.input = input;
+            changed = true;
+        }
+        let handle = crate::urlx::normalize_handle(&channel.handle);
+        if handle != channel.handle {
+            channel.handle = handle;
+            changed = true;
+        }
+        let display_name = crate::urlx::decode_display_text(&channel.display_name);
+        if display_name != channel.display_name {
+            channel.display_name = display_name;
+            changed = true;
+        }
+    }
+    if let Some(job) = &mut state.job {
+        for input in &mut job.queue {
+            let canonical = crate::urlx::canonical_channel_input(input);
+            if canonical != *input {
+                *input = canonical;
+                changed = true;
+            }
+        }
+        if let Some(current) = &mut job.current {
+            let canonical = crate::urlx::canonical_channel_input(&current.input);
+            if canonical != current.input {
+                current.input = canonical;
+                changed = true;
+            }
+            let name = crate::urlx::decode_display_text(&current.channel_name);
+            if name != current.channel_name {
+                current.channel_name = name;
+                changed = true;
+            }
+            // folder_name は既存フォルダとの対応を保つため変えない
+            // （再開中のジョブだけ旧フォルダ名のまま続く）。
+        }
+    }
+
+    // 重複統合: チャンネルID・ユーザー名・入力のいずれかが一致するもの
+    let before = state.settings.channels.len();
+    let mut merged: Vec<RegisteredChannel> = Vec::with_capacity(before);
+    for channel in std::mem::take(&mut state.settings.channels) {
+        match merged.iter_mut().find(|c| same_channel(c, &channel)) {
+            Some(existing) => merge_channel(existing, channel),
+            None => merged.push(channel),
+        }
+    }
+    state.settings.channels = merged;
+    let merged_count = before - state.settings.channels.len();
+    if merged_count > 0 {
+        changed = true;
+    }
+
+    if !changed {
+        return None;
+    }
+    if merged_count > 0 {
+        Some(format!(
+            "日本語ユーザー名の表示を直し、重複していた登録{merged_count}件を統合しました"
+        ))
+    } else {
+        Some("日本語ユーザー名の表示を直しました".to_string())
+    }
+}
+
+/// 同じチャンネルの登録かどうか（エンコード形とデコード形を同一視）。
+pub fn same_channel(a: &RegisteredChannel, b: &RegisteredChannel) -> bool {
+    (!a.channel_id.is_empty() && a.channel_id == b.channel_id)
+        || (!a.handle.is_empty()
+            && !b.handle.is_empty()
+            && crate::urlx::handle_key(&a.handle) == crate::urlx::handle_key(&b.handle))
+        || (!a.input.is_empty()
+            && crate::urlx::channel_input_key(&a.input) == crate::urlx::channel_input_key(&b.input))
+}
+
+/// プロフィール情報の充実度（統合時に多い方を残すための目安）。
+fn profile_score(channel: &RegisteredChannel) -> usize {
+    [
+        &channel.handle,
+        &channel.display_name,
+        &channel.channel_id,
+        &channel.avatar_url,
+        &channel.banner_url,
+    ]
+    .iter()
+    .filter(|v| !v.is_empty())
+    .count()
+}
+
+/// 重複した登録を1件に統合する。情報の多い方を土台にし、
+/// 空の項目はもう一方で補う。有効状態はどちらかが有効なら有効にし、
+/// 取得済み情報と有効/無効が消えないようにする。
+fn merge_channel(existing: &mut RegisteredChannel, other: RegisteredChannel) {
+    let (mut base, fill) = if profile_score(&other) > profile_score(existing) {
+        (other, existing.clone())
+    } else {
+        (existing.clone(), other)
+    };
+    if base.handle.is_empty() {
+        base.handle = fill.handle;
+    }
+    if base.display_name.is_empty() {
+        base.display_name = fill.display_name;
+    }
+    if base.channel_id.is_empty() {
+        base.channel_id = fill.channel_id;
+    }
+    if base.avatar_url.is_empty() {
+        base.avatar_url = fill.avatar_url;
+    }
+    if base.banner_url.is_empty() {
+        base.banner_url = fill.banner_url;
+    }
+    base.enabled = base.enabled || fill.enabled;
+    *existing = base;
 }
 
 /// 並列ダウンロード数の既定値（v1.3.0）。
@@ -361,14 +489,21 @@ pub fn load_state_from(path: &std::path::Path) -> LoadedState {
     };
 
     match chosen {
-        Some(state) => LoadedState {
-            state,
-            notice: if notices.is_empty() {
-                None
-            } else {
-                Some(notices.join("。"))
-            },
-        },
+        Some(mut state) => {
+            // エンコード形ユーザー名の移行（v1.3.2）。
+            // ファイル自体は次回の通常保存で書き換わる。
+            if let Some(migration) = migrate_encoded_handles(&mut state) {
+                notices.push(migration);
+            }
+            LoadedState {
+                state,
+                notice: if notices.is_empty() {
+                    None
+                } else {
+                    Some(notices.join("。"))
+                },
+            }
+        }
         None => {
             if !notices.is_empty() {
                 notices.push(
@@ -694,6 +829,92 @@ mod tests {
         assert_eq!(loaded.state.settings.channels.len(), 3);
         assert!(loaded.notice.is_some());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn encoded_handle_state_migrates_on_load() {
+        // 旧版で %E3%82%86... 形で保存されたユーザー名が
+        // 読み込み時にデコードされる（v1.3.2）
+        let dir = fresh_dir("encoded");
+        let path = dir.join("state.json");
+        let encoded = "%E3%82%86%E3%82%8B%E8%A8%80%E8%AA%9E%E5%AD%A6%E3%83%A9%E3%82%B8%E3%82%AA";
+        let json = format!(
+            r#"{{"settings":{{"channels":[
+                {{"input":"https://www.youtube.com/@{encoded}","enabled":true,
+                  "handle":"@{encoded}","display_name":"ゆる言語学ラジオ",
+                  "channel_id":"UCxxxxxxxxxxxxxxxxxxxxxx","avatar_url":"https://example.com/a","banner_url":""}},
+                {{"input":"@Android","enabled":false,"handle":"@Android",
+                  "display_name":"Android","channel_id":"UCyyyyyyyyyyyyyyyyyyyyyy","avatar_url":"","banner_url":""}}
+            ]}}}}"#
+        );
+        std::fs::write(&path, json).unwrap();
+        let loaded = load_state_from(&path);
+        assert_eq!(loaded.state.settings.channels.len(), 2);
+        assert_eq!(
+            loaded.state.settings.channels[0].handle,
+            "@ゆる言語学ラジオ"
+        );
+        assert_eq!(loaded.state.settings.channels[0].input, "@ゆる言語学ラジオ");
+        assert_eq!(
+            loaded.state.settings.channels[0].display_name,
+            "ゆる言語学ラジオ"
+        );
+        // ASCII側は不変
+        assert_eq!(loaded.state.settings.channels[1].handle, "@Android");
+        assert!(!loaded.state.settings.channels[1].enabled);
+        assert!(loaded.notice.is_some());
+        // 読み込みだけでは実ファイルは書き換わらない
+        assert!(std::fs::read_to_string(&path).unwrap().contains(encoded));
+        // 次回保存でデコード形になる
+        save_state_to(&path, &loaded.state).unwrap();
+        assert!(!std::fs::read_to_string(&path).unwrap().contains(encoded));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn encoded_and_decoded_duplicates_merge() {
+        // エンコード形とデコード形の二重登録は、情報の多い方へ統合され
+        // 有効状態と取得済み情報が消えない（v1.3.2）
+        let encoded = "%E3%82%86%E3%82%8B%E8%A8%80%E8%AA%9E%E5%AD%A6%E3%83%A9%E3%82%B8%E3%82%AA";
+        let mut sparse = RegisteredChannel::new(format!("@{encoded}"));
+        sparse.handle = format!("@{encoded}");
+        sparse.enabled = false;
+        let mut rich = RegisteredChannel::new("@ゆる言語学ラジオ".to_string());
+        rich.handle = "@ゆる言語学ラジオ".to_string();
+        rich.display_name = "ゆる言語学ラジオ".to_string();
+        rich.channel_id = "UCxxxxxxxxxxxxxxxxxxxxxx".to_string();
+        rich.avatar_url = "https://example.com/avatar".to_string();
+        rich.enabled = true;
+        let mut state = PersistedState::default();
+        state.settings.channels = vec![sparse, rich];
+        let notice = migrate_encoded_handles(&mut state);
+        assert!(notice.is_some());
+        assert_eq!(state.settings.channels.len(), 1);
+        let ch = &state.settings.channels[0];
+        assert_eq!(ch.handle, "@ゆる言語学ラジオ");
+        assert_eq!(ch.display_name, "ゆる言語学ラジオ");
+        assert_eq!(ch.channel_id, "UCxxxxxxxxxxxxxxxxxxxxxx");
+        assert_eq!(ch.avatar_url, "https://example.com/avatar");
+        assert!(ch.enabled);
+        // 2回目の移行では変化なし
+        assert!(migrate_encoded_handles(&mut state).is_none());
+    }
+
+    #[test]
+    fn new_and_apply_profile_normalize_handle() {
+        let encoded = "%E3%82%86%E3%82%8B%E8%A8%80%E8%AA%9E%E5%AD%A6%E3%83%A9%E3%82%B8%E3%82%AA";
+        let mut ch = RegisteredChannel::new(format!("https://www.youtube.com/@{encoded}"));
+        assert_eq!(ch.input, "@ゆる言語学ラジオ");
+        ch.apply_profile(&crate::ChannelProfile {
+            input: format!("@{encoded}"),
+            handle: format!("@{encoded}"),
+            display_name: encoded.to_string(),
+            channel_id: String::new(),
+            avatar_url: String::new(),
+            banner_url: String::new(),
+        });
+        assert_eq!(ch.handle, "@ゆる言語学ラジオ");
+        assert_eq!(ch.display_name, "ゆる言語学ラジオ");
     }
 
     #[test]

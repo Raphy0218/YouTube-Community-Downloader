@@ -22,7 +22,7 @@ use crate::state::{
     load_state, normalize_parallel_downloads, save_state, CurrentChannel, JobProgress,
     PendingImage, PersistedState, RegisteredChannel,
 };
-use crate::urlx::{image_id_slug, sanitize_filename};
+use crate::urlx::{channel_input_key, handle_key, image_id_slug, sanitize_filename};
 use crate::youtube::{build_client, ChannelInfo, ChannelSession, Page, PostImage};
 use crate::{Event, JobConfig, Stats};
 
@@ -36,7 +36,13 @@ fn ensure_registered(state: &mut PersistedState, inputs: &[String]) {
         if input.is_empty() {
             continue;
         }
-        if !state.settings.channels.iter().any(|c| c.input == input) {
+        // エンコード形とデコード形、URL形と@形を同一視して二重登録を防ぐ
+        if !state
+            .settings
+            .channels
+            .iter()
+            .any(|c| channel_input_key(&c.input) == channel_input_key(input))
+        {
             state
                 .settings
                 .channels
@@ -49,9 +55,9 @@ fn ensure_registered(state: &mut PersistedState, inputs: &[String]) {
 /// 入力文字列・チャンネルID・ユーザー名のいずれかが一致するものを探す。
 fn update_registered_profile(state: &mut PersistedState, profile: &crate::ChannelProfile) {
     let pos = state.settings.channels.iter().position(|c| {
-        c.input == profile.input
+        channel_input_key(&c.input) == channel_input_key(&profile.input)
             || (!profile.channel_id.is_empty() && c.channel_id == profile.channel_id)
-            || (!profile.handle.is_empty() && c.handle.eq_ignore_ascii_case(&profile.handle))
+            || (!profile.handle.is_empty() && handle_key(&c.handle) == handle_key(&profile.handle))
     });
     match pos {
         Some(i) => state.settings.channels[i].apply_profile(profile),
@@ -364,7 +370,7 @@ fn process_channel(
             .settings
             .channels
             .iter()
-            .find(|c| c.input == input)
+            .find(|c| channel_input_key(&c.input) == channel_input_key(&input))
             .map(|c| !c.has_profile())
             .unwrap_or(true);
         if missing {
@@ -1483,5 +1489,35 @@ mod tests {
         update_registered_profile(&mut state, &profile2);
         assert_eq!(state.settings.channels.len(), 1);
         assert_eq!(state.settings.channels[0].display_name, "YouTube Official");
+    }
+    #[test]
+    fn register_japanese_handle_no_duplicates() {
+        // エンコード形URL・デコード形・@形で入れても1件だけ登録される
+        let encoded = "%E3%82%86%E3%82%8B%E8%A8%80%E8%AA%9E%E5%AD%A6%E3%83%A9%E3%82%B8%E3%82%AA";
+        let mut state = PersistedState::default();
+        ensure_registered(
+            &mut state,
+            &[
+                format!("https://www.youtube.com/@{encoded}"),
+                "@ゆる言語学ラジオ".to_string(),
+                "ゆる言語学ラジオ".to_string(),
+            ],
+        );
+        assert_eq!(state.settings.channels.len(), 1);
+        assert_eq!(state.settings.channels[0].input, "@ゆる言語学ラジオ");
+        // エンコード形ハンドルのプロフィールでも同じ登録を更新する
+        update_registered_profile(
+            &mut state,
+            &crate::ChannelProfile {
+                input: format!("@{encoded}"),
+                handle: format!("@{encoded}"),
+                display_name: "ゆる言語学ラジオ".to_string(),
+                channel_id: "UCxxxxxxxxxxxxxxxxxxxxxx".to_string(),
+                avatar_url: "https://example.com/avatar".to_string(),
+                banner_url: String::new(),
+            },
+        );
+        assert_eq!(state.settings.channels.len(), 1);
+        assert_eq!(state.settings.channels[0].handle, "@ゆる言語学ラジオ");
     }
 }

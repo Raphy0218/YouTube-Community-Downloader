@@ -11,11 +11,11 @@ Developer: Muse AI
 
 ## ダウンロード / Download
 
-配布ZIP（`YouTube-Community-Downloader-v1.3.1.zip`、GUI/CLI exe・README・LICENSE・locales入り）は、以下のいずれかから入手できます。
+配布ZIP（`YouTube-Community-Downloader-v1.3.2.zip`、GUI/CLI exe・README・LICENSE・locales入り）は、以下のいずれかから入手できます。
 
-The distribution ZIP (`YouTube-Community-Downloader-v1.3.1.zip`, containing the GUI/CLI executables, README, LICENSE, and locales) is available from any of the following:
+The distribution ZIP (`YouTube-Community-Downloader-v1.3.2.zip`, containing the GUI/CLI executables, README, LICENSE, and locales) is available from any of the following:
 
-- GitHub Release: https://github.com/Raphy0218/YouTube-Community-Downloader/releases/tag/v1.3.1
+- GitHub Release: https://github.com/Raphy0218/YouTube-Community-Downloader/releases/tag/v1.3.2
 - Hugging Face: https://huggingface.co/Raphy0218/YouTube-Community-Downloader
 - Ko-fi: https://ko-fi.com/s/5a23b24449
 
@@ -282,6 +282,42 @@ cargo build --release
 （取得元の詳細は下記「変更履歴」の Github v1 の項を参照）。
 
 ## 変更履歴
+
+### v1.3.2の変更点
+
+- 日本語など非ASCIIのユーザー名（@ハンドル）が
+  `@%E3%82%86...` のようなパーセントエンコード形で
+  表示・保存される不具合を修正しました。原因は、YouTube側の
+  チャンネル情報（ownerUrls / vanityChannelUrl / urlCanonical）で
+  非ASCIIハンドルがエンコード形のURLとして返り、それをそのまま
+  ユーザー名として保存していたことです。
+- 保存・表示はデコード済みの形（例: `@ゆる言語学ラジオ`）にそろえ、
+  URLを組み立てて取得するときだけパーセントエンコードします。
+  入力は `@日本語` / 日本語単体 / 生URL / エンコード済みURL の
+  どれでも受け付け、ASCIIハンドルの挙動は従来どおりです。
+  不正な `%` を含む入力で壊れることはありません。
+- 既にエンコード形で保存された登録は、起動時の読み込みで
+  デコードして表示され、次回の保存でファイルも直ります
+  （読み込みだけでは書き換えません）。エンコード形とデコード形で
+  二重登録になっていた場合は、情報の多い方へ統合し、
+  有効/無効と取得済み情報は消えません。
+- 表示名側にも同じエンコード漏れがないか点検し、万一
+  エンコード形で入っていた場合もデコードするようになりました
+  （`100%` のような通常の `%` 表記は変えません）。
+  チャンネルフォルダ名は表示名由来のため、新規ダウンロード分は
+  日本語のままのフォルダ名になります。既存フォルダの名前変更や
+  再開中ジョブのフォルダ名変更は行いません。
+- 移行: 設定・登録チャンネル・未完了ジョブは
+  `%APPDATA%\YouTubeCommunityDownloader\state.json` をそのまま
+  引き継げます。手作業は不要です。
+
+#### v1.3.2 changes (English)
+
+- Fixed non-ASCII (e.g. Japanese) usernames (@handles) being shown
+  and saved percent-encoded (like `@%E3%82%86...`). Handles are now
+  stored and displayed decoded, and percent-encoded only when
+  building URLs. Existing encoded registrations are decoded on
+  load and merged if they were duplicated in encoded/decoded form.
 
 ### v1.3.1の変更点
 
